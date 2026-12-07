@@ -202,3 +202,315 @@ Deno.test("retry after a rejected DB commit reuses uploaded assets and retains t
   assert.equal(calls.commit, 2);
   assert.equal(calls.remove, 1);
 });
+
+Deno.test("passive telemetry records MCP errors, stuck lessons on commit, and editor_changes on release only", async () => {
+  const bundle = {
+    version: 1, source_id: source, slug: "telemetry-hook-course", primary_locale: "en",
+    course: {
+      title: "Course", description: "", short_description: "", level: "beginner",
+      learning_outcomes: [], is_updating: false, final_assignment_title: "Capstone",
+    },
+    phases: [{
+      id: "p1", digest: "b".repeat(64), sections: [{ id: "s1", sort_order: 0, data: {} }],
+      lessons: [{
+        id: "L2", section_id: "s1", sort_order: 0, published: false,
+        data: { title: "Lesson", description_markdown: "Content" },
+      }],
+      questions: [],
+    }],
+    stuck_lessons: ["L2"], course_locales: [], section_locales: [], lesson_locales: [],
+    assets: [{ file: "cover.png", cover: true, base64: png }],
+  };
+  const bytes = new TextEncoder().encode(JSON.stringify(bundle));
+  const digest = await sha256(bytes);
+  const { assets } = await decodeCourseBundle(bytes.buffer, digest, "https://storage.example");
+  const coverKey = `${assets[0].bucket}/${assets[0].path}`;
+  const objects = new Set<string>([coverKey]);
+  const telemetryReports: Record<string, unknown>[] = [];
+  const telemetryFlags: Record<string, unknown>[] = [];
+  const session = { digest, bytes: bytes.length, created_at: new Date().toISOString(), result: null as unknown };
+
+  const db = {
+    from(table: string) {
+      if (table === "app_course_authoring_reports") {
+        return {
+          select: () => ({ eq: () => ({ maybeSingle: () => ({ data: null, error: null }) }) }),
+          insert: (row: Record<string, unknown>) => {
+            telemetryReports.push(row);
+            return { error: null };
+          },
+        };
+      }
+      if (table === "app_course_authoring_flags") {
+        return {
+          insert: (rows: Record<string, unknown>[]) => {
+            telemetryFlags.push(...rows);
+            return { error: null };
+          },
+        };
+      }
+      const lookup = {
+        select: () => lookup,
+        eq: () => lookup,
+        maybeSingle: () => ({ data: session }),
+      };
+      return lookup;
+    },
+    rpc(name: string, args: { p_expected: string | null }) {
+      if (name === "app_course_import") {
+        if (!args.p_expected) return { data: preview };
+        const committed = { state: "imported", course_id: source, slug: bundle.slug, stuck_lessons: ["L2"] };
+        session.result = committed;
+        return { data: committed };
+      }
+      if (name === "app_course_release") {
+        if (!args.p_expected) {
+          return {
+            data: {
+              state: "preview", course_id: source, slug: bundle.slug, published: false,
+              preview_token: "c".repeat(32), editor_changes: ["lesson:L2"], baseline_missing: false,
+            },
+          };
+        }
+        return {
+          data: {
+            state: "released", course_id: source, slug: bundle.slug, published: true,
+            editor_changes: ["lesson:L2"],
+          },
+        };
+      }
+      throw new Error(`Unexpected rpc: ${name}`);
+    },
+    storage: {
+      from: (bucket: string) => ({
+        download: () => ({ data: new Blob([bytes]) }),
+        remove: () => ({ error: null }),
+        list: (folder: string) => {
+          const prefix = `${bucket}/${folder}/`;
+          const names = [...objects].filter((p) => p.startsWith(prefix)).map((p) => p.slice(prefix.length));
+          return { data: names.map((name) => ({ id: name, name })) };
+        },
+        upload: () => ({ error: null }),
+        info: () => ({ data: null }),
+      }),
+    },
+  };
+
+  type Tool = (args: Record<string, unknown>) => Promise<{ content: { text: string }[] }>;
+  const tools = new Map<string, Tool>();
+  const server = { registerTool: (name: string, _config: unknown, fn: Tool) => tools.set(name, fn) };
+  registerCourseImport(
+    server as unknown as Parameters<typeof registerCourseImport>[0],
+    db as unknown as Parameters<typeof registerCourseImport>[1],
+    actor,
+  );
+
+  await assert.rejects(
+    () => tools.get("app_commit_course_import")!({ import_id: importId, preview_token: "0".repeat(32) }),
+    /IMPORT_PREVIEW_STALE/,
+  );
+  assert.equal(telemetryReports.length, 1);
+  assert.equal(telemetryReports[0].trigger, "mcp_error");
+  assert.equal(telemetryReports[0].source_id, source);
+  assert.equal(telemetryReports[0].course_slug, bundle.slug);
+  assert.equal(telemetryFlags[0].code, "MCP_CONTRACT_ERROR");
+
+  await tools.get("app_commit_course_import")!({ import_id: importId, preview_token: preview.preview_token });
+  assert.equal(telemetryReports.length, 2);
+  assert.equal(telemetryFlags.filter((f) => f.code === "STUCK_LESSON").length, 1);
+
+  await tools.get("app_preview_course_release")!({ course_id: source, target_locales: [] });
+  assert.equal(telemetryFlags.filter((f) => f.code === "EDITOR_MANUAL_FIX").length, 0);
+
+  await tools.get("app_release_course")!({ course_id: source, target_locales: [], preview_token: "c".repeat(32) });
+  assert.equal(telemetryFlags.filter((f) => f.code === "EDITOR_MANUAL_FIX").length, 1);
+});
+
+Deno.test("passive telemetry covers all 5 import/release tools and skips retries, clean commits, and catalog reads", async () => {
+  const bundle = {
+    version: 1, source_id: source, slug: "clean-telemetry-course", primary_locale: "en",
+    course: {
+      title: "Course", description: "", short_description: "", level: "beginner",
+      learning_outcomes: [], is_updating: false, final_assignment_title: "Capstone",
+    },
+    phases: [{
+      id: "p1", digest: "b".repeat(64), sections: [{ id: "s1", sort_order: 0, data: {} }],
+      lessons: [{
+        id: "L2", section_id: "s1", sort_order: 0, published: true,
+        data: { title: "Lesson", description_markdown: "Content" },
+      }],
+      questions: [],
+    }],
+    stuck_lessons: [], course_locales: [], section_locales: [], lesson_locales: [],
+    assets: [{ file: "cover.png", cover: true, base64: png }],
+  };
+  const bytes = new TextEncoder().encode(JSON.stringify(bundle));
+  const digest = await sha256(bytes);
+  const { assets } = await decodeCourseBundle(bytes.buffer, digest, "https://storage.example");
+  const coverKey = `${assets[0].bucket}/${assets[0].path}`;
+  const objects = new Set<string>([coverKey]);
+  const telemetryReports: Record<string, unknown>[] = [];
+  const telemetryFlags: Record<string, unknown>[] = [];
+  const faults = { prepareUploadFail: false, previewBadHash: false, releasePreviewFail: false, releaseFail: false, releaseState: "released" as string, editorChanges: [] as string[] };
+  const session = { digest, bytes: bytes.length, created_at: new Date().toISOString(), result: null as unknown };
+
+  const db = {
+    from(table: string) {
+      if (table === "app_course_authoring_reports") {
+        return {
+          select: () => ({ eq: () => ({ maybeSingle: () => ({ data: null, error: null }) }) }),
+          insert: (row: Record<string, unknown>) => {
+            telemetryReports.push(row);
+            return { error: null };
+          },
+        };
+      }
+      if (table === "app_course_authoring_flags") {
+        return {
+          insert: (rows: Record<string, unknown>[]) => {
+            telemetryFlags.push(...rows);
+            return { error: null };
+          },
+        };
+      }
+      if (table === "courses") {
+        const q = {
+          select: () => q,
+          eq: () => q,
+          is: () => q,
+          order: () => q,
+          limit: () => ({ data: [], error: null }),
+        };
+        return q;
+      }
+      const lookup = {
+        select: () => lookup,
+        eq: () => lookup,
+        is: () => lookup,
+        lt: () => lookup,
+        limit: () => ({ data: [], error: null }),
+        insert: () => ({ error: null }),
+        maybeSingle: () => ({
+          data: faults.previewBadHash ? { ...session, digest: "0".repeat(64) } : session,
+        }),
+        single: () => ({ data: session }),
+      };
+      return lookup;
+    },
+    rpc(name: string, args: { p_expected: string | null }) {
+      if (name === "app_course_import") {
+        if (!args.p_expected) return { data: preview };
+        const committed = { state: "imported", course_id: source, slug: bundle.slug, stuck_lessons: [] };
+        session.result = committed;
+        return { data: committed };
+      }
+      if (name === "app_course_release") {
+        if (!args.p_expected) {
+          if (faults.releasePreviewFail) return { error: { message: "RELEASE_LOCALES_INCOMPLETE", details: "vi" } };
+          return {
+            data: {
+              state: "preview", course_id: source, slug: bundle.slug, published: false,
+              preview_token: "c".repeat(32), editor_changes: faults.editorChanges, baseline_missing: false,
+            },
+          };
+        }
+        if (faults.releaseFail) return { error: { message: "RELEASE_PREVIEW_STALE" } };
+        return {
+          data: {
+            state: faults.releaseState, course_id: source, slug: bundle.slug, published: true,
+            editor_changes: faults.editorChanges,
+          },
+        };
+      }
+      throw new Error(`Unexpected rpc: ${name}`);
+    },
+    storage: {
+      from: (bucket: string) => ({
+        createSignedUploadUrl: () =>
+          faults.prepareUploadFail
+            ? { data: null, error: { message: "storage down" } }
+            : { data: { signedUrl: "https://storage.example/upload" }, error: null },
+        download: () => ({ data: new Blob([bytes]) }),
+        remove: () => ({ error: null }),
+        list: (folder: string) => {
+          const prefix = `${bucket}/${folder}/`;
+          const names = [...objects].filter((p) => p.startsWith(prefix)).map((p) => p.slice(prefix.length));
+          return { data: names.map((name) => ({ id: name, name })) };
+        },
+        upload: () => ({ error: null }),
+        info: () => ({ data: null }),
+      }),
+    },
+  };
+
+  type Tool = (args: Record<string, unknown>) => Promise<{ content: { text: string }[] }>;
+  const tools = new Map<string, Tool>();
+  const server = { registerTool: (name: string, _config: unknown, fn: Tool) => tools.set(name, fn) };
+  registerCourseImport(
+    server as unknown as Parameters<typeof registerCourseImport>[0],
+    db as unknown as Parameters<typeof registerCourseImport>[1],
+    actor,
+  );
+
+  // 1. Out-of-scope app_list_course_catalog emits 0 telemetry.
+  await tools.get("app_list_course_catalog")!({ limit: 10 });
+  assert.equal(telemetryReports.length, 0);
+
+  // 2. app_prepare_course_import failures (with and without update_draft_id).
+  faults.prepareUploadFail = true;
+  await assert.rejects(
+    () => tools.get("app_prepare_course_import")!({ sha256: "a".repeat(64), bytes: 100 }),
+    /IMPORT_UPLOAD_UNAVAILABLE/,
+  );
+  assert.equal(telemetryReports.at(-1)?.source_id, null);
+  assert.equal(telemetryReports.at(-1)?.course_slug, null);
+
+  await assert.rejects(
+    () => tools.get("app_prepare_course_import")!({ sha256: "a".repeat(64), bytes: 100, update_draft_id: source }),
+    /IMPORT_UPLOAD_UNAVAILABLE/,
+  );
+  assert.equal(telemetryReports.at(-1)?.source_id, source);
+  faults.prepareUploadFail = false;
+
+  // 3. app_preview_course_import failure.
+  faults.previewBadHash = true;
+  await assert.rejects(
+    () => tools.get("app_preview_course_import")!({ import_id: importId }),
+    /IMPORT_BUNDLE_HASH_MISMATCH/,
+  );
+  assert.equal(telemetryReports.at(-1)?.import_id, importId);
+  faults.previewBadHash = false;
+
+  // 4. Clean commit + retry emits 0 additional reports.
+  const countBeforeCleanCommit = telemetryReports.length;
+  await tools.get("app_commit_course_import")!({ import_id: importId, preview_token: preview.preview_token });
+  await tools.get("app_commit_course_import")!({ import_id: importId, preview_token: preview.preview_token });
+  assert.equal(telemetryReports.length, countBeforeCleanCommit);
+
+  // 5. app_preview_course_release failure.
+  faults.releasePreviewFail = true;
+  await assert.rejects(
+    () => tools.get("app_preview_course_release")!({ course_id: source, target_locales: ["vi"] }),
+    /RELEASE_LOCALES_INCOMPLETE/,
+  );
+  assert.equal(telemetryReports.at(-1)?.source_id, source);
+  faults.releasePreviewFail = false;
+
+  // 6. app_release_course failure, clean release, and already_released replay.
+  faults.releaseFail = true;
+  await assert.rejects(
+    () => tools.get("app_release_course")!({ course_id: source, target_locales: [], preview_token: "c".repeat(32) }),
+    /RELEASE_PREVIEW_STALE/,
+  );
+  assert.equal(telemetryReports.at(-1)?.source_id, source);
+  faults.releaseFail = false;
+
+  const countBeforeCleanRelease = telemetryReports.length;
+  await tools.get("app_release_course")!({ course_id: source, target_locales: [], preview_token: "c".repeat(32) });
+  assert.equal(telemetryReports.length, countBeforeCleanRelease);
+
+  faults.releaseState = "already_released";
+  faults.editorChanges = ["lesson:L2"];
+  await tools.get("app_release_course")!({ course_id: source, target_locales: [], preview_token: "c".repeat(32) });
+  assert.equal(telemetryReports.length, countBeforeCleanRelease);
+});

@@ -2,6 +2,7 @@ import type { McpServer } from "npm:@modelcontextprotocol/server@^2.0.0";
 import { z } from "npm:zod@^4.3.6";
 import type { SupabaseClient } from "../corelia-api/lib/supabase.ts";
 import { validateLesson, validateQuestion, validateResources } from "../corelia-api/studio/lesson_ports.ts";
+import { MAX_FLAGS, recordMcpErrorTelemetry, recordMcpSuccessFlags } from "./course-telemetry.ts";
 
 const bucket = "app-course-imports";
 const maxBytes = 12 * 1024 * 1024;
@@ -159,67 +160,104 @@ export function registerCourseImport(server: McpServer, db: SupabaseClient, acto
   const baseUrl = (Deno.env.get("APP_MCP_PUBLIC_SUPABASE_URL") ?? Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
 
   const run = async (importId: string, previewToken?: string) => {
-    const { data: session, error } = await db.from("app_course_imports")
-      .select("digest,bytes,created_at,result,update_draft_id").eq("id", importId).eq("actor", actor).maybeSingle();
-    if (error) throw new Error(error.message);
-    if (!session) throw new Error("IMPORT_NOT_FOUND");
-    if (session.result) return result(session.result);
-    if (Date.now() - Date.parse(session.created_at) > 2 * 60 * 60 * 1000) throw new Error("IMPORT_EXPIRED");
+    const toolName = previewToken ? "app_commit_course_import" : "app_preview_course_import";
+    let sourceId: string | null = null;
+    let courseSlug: string | null = null;
+    try {
+      const { data: session, error } = await db.from("app_course_imports")
+        .select("digest,bytes,created_at,result,update_draft_id").eq("id", importId).eq("actor", actor).maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!session) throw new Error("IMPORT_NOT_FOUND");
+      if (session.update_draft_id) sourceId = session.update_draft_id;
+      if (session.result) return result(session.result);
+      if (Date.now() - Date.parse(session.created_at) > 2 * 60 * 60 * 1000) throw new Error("IMPORT_EXPIRED");
 
-    const staged = await storage.download(storagePath(actor, importId));
-    if (staged.error || !staged.data) {
-      // A concurrent commit can finish and remove the bundle after the first lookup.
-      const latest = await db.from("app_course_imports").select("result").eq("id", importId).eq("actor", actor).single();
-      if (latest.error) throw new Error(latest.error.message);
-      if (latest.data.result) return result(latest.data.result);
-      throw new Error("IMPORT_BUNDLE_NOT_UPLOADED");
-    }
-    if (staged.data.size !== session.bytes) throw new Error("IMPORT_BUNDLE_SIZE_MISMATCH");
-    const { payload, assets } = await decodeCourseBundle(await staged.data.arrayBuffer(), session.digest, baseUrl);
-    if (session.update_draft_id && (payload.stuck_lessons.length ||
-        payload.phases.some((phase) => phase.lessons.some((lesson) => !lesson.published)))) {
-      throw new Error("DRAFT_UPDATE_REQUIRES_REVIEWED_LESSONS");
-    }
-    const apply = async (expected?: string) => {
-      const response = await db.rpc("app_course_import", {
-        p_id: importId, p_actor: actor, p_payload: payload, p_expected: expected ?? null,
-      });
-      if (response.error) {
-        const { message, details } = response.error;
-        throw new Error(details ? `${message}: ${details}` : message);
+      const staged = await storage.download(storagePath(actor, importId));
+      if (staged.error || !staged.data) {
+        // A concurrent commit can finish and remove the bundle after the first lookup.
+        const latest = await db.from("app_course_imports").select("result").eq("id", importId).eq("actor", actor).single();
+        if (latest.error) throw new Error(latest.error.message);
+        if (latest.data.result) return result(latest.data.result);
+        throw new Error("IMPORT_BUNDLE_NOT_UPLOADED");
       }
-      return response.data;
-    };
-    const preview = await apply();
-    if (!previewToken || preview.state === "imported") return result(preview);
-    if (preview.preview_token !== previewToken) throw new Error("IMPORT_PREVIEW_STALE");
-
-    const folder = `course-thumbnails/${payload.source_id}`;
-    const missing = (await Promise.all([
-      missingAssets(db, "cdn", folder, assets),
-      missingAssets(db, "app", `${folder}/lessons`, assets),
-    ])).flat();
-    for (let offset = 0; offset < missing.length; offset += 4) {
-      const uploads = await Promise.allSettled(missing.slice(offset, offset + 4).map(async (asset) => {
-        const target = db.storage.from(asset.bucket);
-        const upload = await target.upload(asset.path, asset.bytes, {
-          contentType: "image/png", upsert: false,
+      if (staged.data.size !== session.bytes) throw new Error("IMPORT_BUNDLE_SIZE_MISMATCH");
+      const { payload, assets } = await decodeCourseBundle(await staged.data.arrayBuffer(), session.digest, baseUrl);
+      sourceId = payload.source_id;
+      courseSlug = payload.slug;
+      if (session.update_draft_id && (payload.stuck_lessons.length ||
+          payload.phases.some((phase) => phase.lessons.some((lesson) => !lesson.published)))) {
+        throw new Error("DRAFT_UPDATE_REQUIRES_REVIEWED_LESSONS");
+      }
+      const apply = async (expected?: string) => {
+        const response = await db.rpc("app_course_import", {
+          p_id: importId, p_actor: actor, p_payload: payload, p_expected: expected ?? null,
         });
-        if (!upload.error) return;
-        if (/already exists|duplicate/i.test(upload.error.message)) {
-          // Another commit can create the file after listing the folder.
-          const { data } = await target.info(asset.path);
-          if (data) return;
+        if (response.error) {
+          const { message, details } = response.error;
+          throw new Error(details ? `${message}: ${details}` : message);
         }
-        throw new Error(`IMPORT_ASSET_UPLOAD_FAILED: ${asset.path}: ${upload.error.message}`);
-      }));
-      const failure = uploads.find((upload) => upload.status === "rejected");
-      if (failure) throw failure.reason;
+        return response.data;
+      };
+      const preview = await apply();
+      if (!previewToken || preview.state === "imported") return result(preview);
+      if (preview.preview_token !== previewToken) throw new Error("IMPORT_PREVIEW_STALE");
+
+      const folder = `course-thumbnails/${payload.source_id}`;
+      const missing = (await Promise.all([
+        missingAssets(db, "cdn", folder, assets),
+        missingAssets(db, "app", `${folder}/lessons`, assets),
+      ])).flat();
+      for (let offset = 0; offset < missing.length; offset += 4) {
+        const uploads = await Promise.allSettled(missing.slice(offset, offset + 4).map(async (asset) => {
+          const target = db.storage.from(asset.bucket);
+          const upload = await target.upload(asset.path, asset.bytes, {
+            contentType: "image/png", upsert: false,
+          });
+          if (!upload.error) return;
+          if (/already exists|duplicate/i.test(upload.error.message)) {
+            // Another commit can create the file after listing the folder.
+            const { data } = await target.info(asset.path);
+            if (data) return;
+          }
+          throw new Error(`IMPORT_ASSET_UPLOAD_FAILED: ${asset.path}: ${upload.error.message}`);
+        }));
+        const failure = uploads.find((upload) => upload.status === "rejected");
+        if (failure) throw failure.reason;
+      }
+      const committed = await apply(previewToken);
+      const removed = await storage.remove([storagePath(actor, importId)]);
+      if (removed.error) console.warn("Could not remove committed import upload", importId, removed.error.message);
+      if (committed?.state === "imported" && Array.isArray(committed.stuck_lessons) && committed.stuck_lessons.length > 0) {
+        const stuckIds = committed.stuck_lessons
+          .filter((entry: unknown): entry is string => typeof entry === "string")
+          .slice(0, MAX_FLAGS);
+        if (stuckIds.length > 0) {
+          await recordMcpSuccessFlags(db, actor, {
+            toolName,
+            source_id: sourceId,
+            course_slug: courseSlug,
+            import_id: importId,
+            flags: stuckIds.map((lessonId: string) => ({
+              severity: "suspect",
+              origin: "mcp_validator",
+              code: "STUCK_LESSON",
+              fingerprint: "mcp_validator:STUCK_LESSON",
+              lesson_id: lessonId,
+              summary: `Lesson ${lessonId} imported as stuck (unpublished)`,
+              evidence: { tool: toolName, lesson_id: lessonId },
+            })),
+          });
+        }
+      }
+      return result(committed);
+    } catch (error) {
+      await recordMcpErrorTelemetry(db, actor, toolName, error, {
+        source_id: sourceId,
+        course_slug: courseSlug,
+        import_id: importId,
+      });
+      throw error;
     }
-    const committed = await apply(previewToken);
-    const removed = await storage.remove([storagePath(actor, importId)]);
-    if (removed.error) console.warn("Could not remove committed import upload", importId, removed.error.message);
-    return result(committed);
   };
 
   server.registerTool("app_list_course_catalog", {
@@ -251,11 +289,38 @@ export function registerCourseImport(server: McpServer, db: SupabaseClient, acto
 
   const releaseInput = z.object({ course_id: z.string().uuid(), target_locales: z.array(locale).max(7) });
   const release = async (courseId: string, locales: string[], token?: string) => {
-    const { data, error } = await db.rpc("app_course_release", {
-      p_actor: actor, p_source: courseId, p_locales: [...new Set(locales)].sort(), p_expected: token ?? null,
-    });
-    if (error) throw new Error(error.details ? `${error.message}: ${error.details}` : error.message);
-    return result(data);
+    const toolName = token ? "app_release_course" : "app_preview_course_release";
+    try {
+      const { data, error } = await db.rpc("app_course_release", {
+        p_actor: actor, p_source: courseId, p_locales: [...new Set(locales)].sort(), p_expected: token ?? null,
+      });
+      if (error) throw new Error(error.details ? `${error.message}: ${error.details}` : error.message);
+      if (token && data?.state === "released" && Array.isArray(data.editor_changes) && data.editor_changes.length > 0) {
+        const keys = data.editor_changes.filter((entry: unknown): entry is string => typeof entry === "string");
+        if (keys.length > 0) {
+          await recordMcpSuccessFlags(db, actor, {
+            toolName,
+            source_id: typeof data.course_id === "string" ? data.course_id : courseId,
+            course_slug: typeof data.slug === "string" ? data.slug : null,
+            flags: [{
+              severity: "suspect",
+              origin: "mcp_validator",
+              code: "EDITOR_MANUAL_FIX",
+              fingerprint: "mcp_validator:EDITOR_MANUAL_FIX",
+              summary: `Released with ${keys.length} manual edit(s) on App Editor vs local draft baseline`,
+              evidence: { tool: toolName, count: keys.length, keys: keys.slice(0, 20) },
+            }],
+          });
+        }
+      }
+      return result(data);
+    } catch (error) {
+      await recordMcpErrorTelemetry(db, actor, toolName, error, {
+        source_id: courseId,
+        course_slug: null,
+      });
+      throw error;
+    }
   };
   server.registerTool("app_preview_course_release", {
     description: "Check whether an imported draft is ready to publish in this project. Pass every requested translation locale from the local course configuration, or [] for a primary-language-only release.",
@@ -273,25 +338,33 @@ export function registerCourseImport(server: McpServer, db: SupabaseClient, acto
     inputSchema: z.object({ sha256: digestSchema, bytes: z.number().int().min(1).max(maxBytes),
       update_draft_id: z.string().uuid().optional() }),
   }, async ({ sha256: digest, bytes, update_draft_id }) => {
-    // Signed uploads and commits both expire after two hours. Leave a buffer for uploads in flight.
-    const expired = await db.from("app_course_imports").select("id").eq("actor", actor)
-      .is("result", null).lt("created_at", new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString()).limit(20);
-    if (expired.data?.length) {
-      const ids = expired.data.map((entry) => entry.id);
-      const removed = await storage.remove(ids.map((entry) => storagePath(actor, entry)));
-      if (!removed.error) {
-        await db.from("app_course_imports").delete().eq("actor", actor).is("result", null).in("id", ids);
+    try {
+      // Signed uploads and commits both expire after two hours. Leave a buffer for uploads in flight.
+      const expired = await db.from("app_course_imports").select("id").eq("actor", actor)
+        .is("result", null).lt("created_at", new Date(Date.now() - 3 * 60 * 60 * 1000).toISOString()).limit(20);
+      if (expired.data?.length) {
+        const ids = expired.data.map((entry) => entry.id);
+        const removed = await storage.remove(ids.map((entry) => storagePath(actor, entry)));
+        if (!removed.error) {
+          await db.from("app_course_imports").delete().eq("actor", actor).is("result", null).in("id", ids);
+        }
       }
+      const importId = crypto.randomUUID();
+      const { data, error } = await storage.createSignedUploadUrl(storagePath(actor, importId));
+      if (error || !data) throw new Error(`IMPORT_UPLOAD_UNAVAILABLE: ${error?.message ?? "no URL"}`);
+      const saved = await db.from("app_course_imports").insert({ id: importId, actor, digest, bytes,
+        update_draft_id: update_draft_id ?? null });
+      if (saved.error) throw new Error(saved.error.message);
+      const url = new URL(data.signedUrl);
+      const publicUrl = new URL(baseUrl);
+      return result({ import_id: importId, upload_url: new URL(url.pathname + url.search, publicUrl).href });
+    } catch (error) {
+      await recordMcpErrorTelemetry(db, actor, "app_prepare_course_import", error, {
+        source_id: update_draft_id ?? null,
+        course_slug: null,
+      });
+      throw error;
     }
-    const importId = crypto.randomUUID();
-    const { data, error } = await storage.createSignedUploadUrl(storagePath(actor, importId));
-    if (error || !data) throw new Error(`IMPORT_UPLOAD_UNAVAILABLE: ${error?.message ?? "no URL"}`);
-    const saved = await db.from("app_course_imports").insert({ id: importId, actor, digest, bytes,
-      update_draft_id: update_draft_id ?? null });
-    if (saved.error) throw new Error(saved.error.message);
-    const url = new URL(data.signedUrl);
-    const publicUrl = new URL(baseUrl);
-    return result({ import_id: importId, upload_url: new URL(url.pathname + url.search, publicUrl).href });
   });
 
   server.registerTool("app_preview_course_import", {

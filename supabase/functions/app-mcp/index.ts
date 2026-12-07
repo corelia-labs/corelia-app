@@ -4,6 +4,7 @@ import { pipeline } from "npm:@supabase/middleware@1";
 import { withOAuthProtectedResource } from "npm:@supabase/server@1";
 import { createServiceClient, verifyBearerUser } from "../corelia-api/lib/supabase.ts";
 import { registerCourseImport } from "./course-import.ts";
+import { registerCourseTelemetry } from "./course-telemetry.ts";
 
 const handler = pipeline([withOAuthProtectedResource()], async (req) => {
   const db = createServiceClient();
@@ -30,6 +31,7 @@ const handler = pipeline([withOAuthProtectedResource()], async (req) => {
     return { content: [{ type: "text" as const, text: JSON.stringify(value) }], isError: !ok };
   });
   registerCourseImport(server, db, userId);
+  registerCourseTelemetry(server, db, userId);
   return createMcpHandler(() => server).fetch(req);
 });
 Deno.serve(handler);
