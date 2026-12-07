@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useParams, useSearchParams } from "react-router";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
 import {
   Briefcase,
@@ -221,7 +221,9 @@ function ProfileSidebar({
 
 export default function UserProfileLayout() {
   const { t } = useTranslation("common");
-  const { handle } = useParams<{ handle: string }>();
+  const { handle, "*": subpath } = useParams<{ handle: string; "*": string }>();
+  const navigate = useNavigate();
+  const location = useLocation();
   const { user, profile: currentUserProfile } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedTab = searchParams.get("tab");
@@ -238,6 +240,20 @@ export default function UserProfileLayout() {
     loading,
     error,
   } = useUserProfileLayoutData(handle);
+
+  // Old links /@name and /%40name: once the profile is known, show its canonical /name.
+  useEffect(() => {
+    const username = fetchedProfile?.username;
+    if (!handle?.startsWith("@") || !username || username === handle) return;
+    navigate(
+      {
+        pathname: `/${encodeURIComponent(username)}${subpath ? `/${subpath}` : ""}`,
+        search: location.search,
+        hash: location.hash,
+      },
+      { replace: true },
+    );
+  }, [fetchedProfile?.username, handle, subpath, location.search, location.hash, navigate]);
 
   const isSelf = Boolean(user && fetchedProfile && user.id === fetchedProfile.id);
   const [previewAsGuest, setPreviewAsGuest] = useState(false);
