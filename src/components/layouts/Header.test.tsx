@@ -125,18 +125,21 @@ describe("Header search and OpenCampus placement", () => {
     };
 
     await act(async () => input.focus());
-    expect(container.textContent).not.toContain("Search for");
+    expect(document.body.textContent).not.toContain("Search for");
 
     await type("type");
-    expect(container.textContent).toContain("Search for “type”");
+    // The suggestion list floats in a portal, so read it from the document.
+    expect(document.body.textContent).toContain("Search for “type”");
 
     await act(async () => {
       input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     });
-    expect(container.textContent).not.toContain("Search for");
+    // The popup may stay mounted for its exit animation; it only has to be marked closed.
+    const closedPopup = document.querySelector('[data-slot="dropdown-menu-content"]');
+    expect(closedPopup === null || closedPopup.hasAttribute("data-closed")).toBe(true);
 
     await type("types");
-    expect(container.textContent).toContain("Search for “types”");
+    expect(document.body.textContent).toContain("Search for “types”");
 
     await act(async () => root.unmount());
     queryClient.clear();
