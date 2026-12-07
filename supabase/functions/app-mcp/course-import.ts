@@ -24,6 +24,10 @@ const bundleSchema = z.object({
   source_id: z.string().uuid(),
   slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(160),
   primary_locale: locale,
+  map: z.object({
+    kind: z.enum(["skill", "role", "ecosystem"]),
+    slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120),
+  }),
   course: z.object({
     title: z.string().trim().min(1), description: z.string(), short_description: z.string(),
     level: z.string(), learning_outcomes: z.array(z.string()), is_updating: z.boolean(),
@@ -266,7 +270,7 @@ export function registerCourseImport(server: McpServer, db: SupabaseClient, acto
     annotations: { readOnlyHint: true },
   }, async ({ cursor, limit }) => {
     let query = db.from("courses")
-      .select("id,slug,title:data->>title,level:data->>level,i18n:data->i18n,goals:data->learning_outcomes,is_updating:data->is_updating,updated_at,modules:course_sections(id,title:data->>title,sort_order,lessons:course_lessons(id,title:data->>title,sort_order,published))")
+      .select("id,slug,map:map_slug,map_kind,title:data->>title,level:data->>level,i18n:data->i18n,goals:data->learning_outcomes,is_updating:data->is_updating,updated_at,modules:course_sections(id,title:data->>title,sort_order,lessons:course_lessons(id,title:data->>title,sort_order,published))")
       .eq("published", true).is("archived_at", null).is("modules.lessons.archived_at", null)
       .eq("modules.lessons.published", true)
       .order("id").order("sort_order", { referencedTable: "modules" })
