@@ -112,6 +112,6 @@ describe("avatar editor modal", () => {
     const container = await renderRoute();
     await act(async () => findButton("avatarEditor.save").click());
 
-    expect(container.querySelector('[data-testid="location"]')?.textContent).toBe("/@dev%2Fname%3Fx%23y");
+    expect(container.querySelector('[data-testid="location"]')?.textContent).toBe("/dev%2Fname%3Fx%23y");
   });
 });

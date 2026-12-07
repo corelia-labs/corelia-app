@@ -99,7 +99,7 @@ export function OcCredentialModal({
 
   const holderName = profile?.full_name?.trim() || null;
   const profileHandle = profile?.username?.trim() || profile?.ocid?.trim() || profile?.id;
-  const profilePath = profileHandle ? `/@${encodeURIComponent(profileHandle)}` : "/account/settings";
+  const profilePath = profileHandle ? `/${encodeURIComponent(profileHandle)}` : "/account/settings";
   const holderOcid = profile?.ocid?.trim() || null;
   const hasName = Boolean(holderName);
   const hasOcid = Boolean(holderOcid);
@@ -528,7 +528,7 @@ export function OcCredentialModal({
                   className="flex-1 gap-2 text-sm sm:text-base"
                   size="large"
                   onClick={async () => {
-                    const shareUrl = d.ocCredentialUrl || appUrl(`/u/${profile?.username || ""}`);
+                    const shareUrl = d.ocCredentialUrl || appUrl(`/u/${encodeURIComponent(profile?.username || "")}`);
                     const shareTitle = item.kind === "cert" ? (d as CertificateItem).course : (d as BadgeItem).title;
                     const shareText = `Tôi vừa nhận được thành tích "${shareTitle}" từ Corelia Academy trên chuỗi khối Open Campus!`;
 

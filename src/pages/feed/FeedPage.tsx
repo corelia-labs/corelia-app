@@ -20,7 +20,7 @@ function MilestoneCard({ milestone, actor, sources, likes, liked, own, now, onLi
   const { t, i18n } = useTranslation("feed");
   const tooltipId = useId();
   const actorName = actor?.full_name?.trim() || actor?.username || actor?.ocid || t("milestones.member");
-  const href = `/@${actor?.username || actor?.ocid || milestone.actor_id}`;
+  const href = `/${encodeURIComponent(actor?.username || actor?.ocid || milestone.actor_id)}`;
   const primary = sources[0];
   const absoluteTime = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" }).format(new Date(milestone.created_at));
   return <article className="flex items-start gap-3 px-4 py-4 sm:gap-4 sm:px-5">

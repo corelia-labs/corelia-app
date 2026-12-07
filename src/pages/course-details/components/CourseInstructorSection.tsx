@@ -205,7 +205,7 @@ export function CourseInstructorSection({
         return <InstructorCard key={item.profile_id} userId={person.id} avatarUrl={person.avatar_url} avatarSeed={person.avatar_seed} avatarConfig={person.avatar_config}
           name={person.full_name?.trim() || translate("detail.courseDetail.instructor.fallbackName")}
           meta={item.role_label} bio={person.instructor_bio?.trim() || person.bio?.trim()}
-          profileLink={person.role === "instructor" ? `/instructors/${person.id}` : person.username ? `/@${encodeURIComponent(person.username)}` : undefined} />;
+          profileLink={person.role === "instructor" ? `/instructors/${person.id}` : person.username ? `/${encodeURIComponent(person.username)}` : undefined} />;
       })}</div>
     </section>;
   }

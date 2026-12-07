@@ -218,11 +218,11 @@ function UserStatesShowcase({
     () => [
       {
         to: profile?.username?.trim()
-          ? `/@${profile.username.trim()}`
+          ? `/${encodeURIComponent(profile.username.trim())}`
           : profile?.ocid?.trim()
-            ? `/@${profile.ocid.trim()}`
+            ? `/${encodeURIComponent(profile.ocid.trim())}`
             : profile?.id
-              ? `/@${profile.id}`
+              ? `/${encodeURIComponent(profile.id)}`
               : "/account/settings", // TODO(legacy-account-cleanup): trước là "/account"
         label: "Public profile",
         icon: <UserCircle aria-hidden />,

@@ -20,7 +20,7 @@ function profileLabel(row: FollowerPreviewRow): string {
 
 function profileHref(row: FollowerPreviewRow): string {
   const handle = row.username?.trim() || row.ocid?.trim() || row.id;
-  return `/@${handle}`;
+  return `/${encodeURIComponent(handle)}`;
 }
 
 export function FollowingListDialog({

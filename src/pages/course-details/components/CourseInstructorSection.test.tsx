@@ -91,7 +91,7 @@ it("retains existing co-instructor visibility and new accepted co-instructors wi
 it("links non-instructor attribution to its public handle and omits links without a handle", async () => {
   vi.mocked(getPublicProfileById).mockImplementation(async id => ({ ...person(id), role: "student", username: id === "a" ? "guest" : null }) as PublicProfile);
   const { container } = await mount([{ profile_id: "a", order: 0 }, { profile_id: "b", order: 1 }]);
-  expect([...container.querySelectorAll("a")].map(link => link.getAttribute("href"))).toEqual(["/@guest"]);
+  expect([...container.querySelectorAll("a")].map(link => link.getAttribute("href"))).toEqual(["/guest"]);
   expect(container.textContent).toContain("Person b");
 });
 
