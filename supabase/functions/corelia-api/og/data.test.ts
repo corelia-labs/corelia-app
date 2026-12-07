@@ -100,4 +100,19 @@ describe("public OG DTO", () => {
     expect(foreignAvatar?.imagePath).toBeNull();
     expect(await loadOgCard(database({ public_profiles: { ...profile, profile_public: false } }), "profile", "alice")).toBeNull();
   });
+
+  it("tries a missing @-prefixed profile at most twice, however many @ it has", async () => {
+    let queries = 0;
+    const counting = {
+      from() {
+        queries += 1;
+        const q = { select() { return q; }, eq() { return q; }, ilike() { return q; },
+          maybeSingle: async () => ({ data: null, error: null }) };
+        return q;
+      },
+      rpc: async () => ({ data: [], error: null }),
+    } as unknown as SupabaseClient;
+    expect(await loadOgCard(counting, "profile", "@".repeat(160))).toBeNull();
+    expect(queries).toBeLessThanOrEqual(4);
+  });
 });

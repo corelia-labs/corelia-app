@@ -121,7 +121,7 @@ async function runCertificateIssuedSideEffects(
         courseId,
         courseTitle,
         certificateTemplateUrl: course.certificate_template_url ?? null,
-        targetPath: username ? `/@${encodeURIComponent(username)}` : "/achievements",
+        targetPath: username ? `/${encodeURIComponent(username)}` : "/achievements",
       });
     }
   } catch (notificationErr) {
