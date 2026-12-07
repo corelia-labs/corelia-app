@@ -10,7 +10,7 @@ const png = btoa(String.fromCharCode(137, 80, 78, 71, 13, 10, 26, 10, ...new Uin
 
 async function fixture() {
   const bundle = {
-    version: 1, source_id: source, slug: "import-draft", primary_locale: "en",
+    version: 1, source_id: source, slug: "import-draft", primary_locale: "en", map: { kind: "skill", slug: "import-test" },
     course: {
       title: "Course", description: "", short_description: "", level: "beginner",
       learning_outcomes: [], is_updating: true,
@@ -205,7 +205,7 @@ Deno.test("retry after a rejected DB commit reuses uploaded assets and retains t
 
 Deno.test("passive telemetry records MCP errors, stuck lessons on commit, and editor_changes on release only", async () => {
   const bundle = {
-    version: 1, source_id: source, slug: "telemetry-hook-course", primary_locale: "en",
+    version: 1, source_id: source, slug: "telemetry-hook-course", primary_locale: "en", map: { kind: "skill", slug: "import-test" },
     course: {
       title: "Course", description: "", short_description: "", level: "beginner",
       learning_outcomes: [], is_updating: false, final_assignment_title: "Capstone",
@@ -328,7 +328,7 @@ Deno.test("passive telemetry records MCP errors, stuck lessons on commit, and ed
 
 Deno.test("passive telemetry covers all 5 import/release tools and skips retries, clean commits, and catalog reads", async () => {
   const bundle = {
-    version: 1, source_id: source, slug: "clean-telemetry-course", primary_locale: "en",
+    version: 1, source_id: source, slug: "clean-telemetry-course", primary_locale: "en", map: { kind: "skill", slug: "import-test" },
     course: {
       title: "Course", description: "", short_description: "", level: "beginner",
       learning_outcomes: [], is_updating: false, final_assignment_title: "Capstone",
@@ -513,4 +513,64 @@ Deno.test("passive telemetry covers all 5 import/release tools and skips retries
   faults.editorChanges = ["lesson:L2"];
   await tools.get("app_release_course")!({ course_id: source, target_locales: [], preview_token: "c".repeat(32) });
   assert.equal(telemetryReports.length, countBeforeCleanRelease);
+});
+
+async function encodeBundle(extra: Record<string, unknown>) {
+  const bundle = {
+    version: 1, source_id: source, slug: "map-course", primary_locale: "en", map: { kind: "skill", slug: "react" },
+    course: { title: "Course", description: "", short_description: "", level: "beginner", learning_outcomes: [], is_updating: false },
+    phases: [{
+      id: "p1", digest: "b".repeat(64), sections: [{ id: "s1", sort_order: 0, data: {} }],
+      lessons: [{ id: "L1", section_id: "s1", sort_order: 0, published: true, data: { title: "Lesson", description_markdown: "Text" } }],
+      questions: [],
+    }],
+    stuck_lessons: [], course_locales: [], section_locales: [], lesson_locales: [], assets: [],
+    ...extra,
+  };
+  const bytes = new TextEncoder().encode(JSON.stringify(bundle));
+  return { bytes, digest: await sha256(bytes) };
+}
+
+Deno.test("bundle map is required, validated, and passed to the import RPC outside course data", async () => {
+  const withMap = await encodeBundle({});
+  const decoded = await decodeCourseBundle(withMap.bytes.buffer, withMap.digest, "https://storage.example");
+  assert.deepEqual(decoded.payload.map, { kind: "skill", slug: "react" });
+  assert.equal("map" in decoded.payload.course, false);
+
+  for (const map of [
+    undefined,
+    { kind: "track", slug: "react" },
+    { kind: "skill", slug: "React" },
+    { kind: "skill", slug: "react--native" },
+    { kind: "skill" },
+    "react",
+  ]) {
+    const bad = await encodeBundle({ map });
+    await assert.rejects(
+      () => decodeCourseBundle(bad.bytes.buffer, bad.digest, "https://storage.example"),
+      /INVALID_COURSE_BUNDLE: map/,
+    );
+  }
+});
+
+Deno.test("catalog returns the course map columns", async () => {
+  let selected = "";
+  const row = { id: source, slug: "react-native-basics", map: "react-native", map_kind: "skill", modules: [] };
+  const query = {
+    select: (columns: string) => { selected = columns; return query; },
+    eq: () => query, is: () => query, order: () => query, gt: () => query,
+    limit: () => Promise.resolve({ data: [row], error: null }),
+  };
+  type Tool = (args: Record<string, unknown>) => Promise<{ content: { text: string }[] }>;
+  const tools = new Map<string, Tool>();
+  const server = { registerTool: (name: string, _config: unknown, fn: Tool) => tools.set(name, fn) };
+  registerCourseImport(
+    server as unknown as Parameters<typeof registerCourseImport>[0],
+    { from: () => query, storage: { from: () => ({}) } } as unknown as Parameters<typeof registerCourseImport>[1],
+    actor,
+  );
+  const output = JSON.parse((await tools.get("app_list_course_catalog")!({ limit: 10 })).content[0].text);
+  assert.match(selected, /(^|,)map:map_slug,map_kind,/);
+  assert.equal(output.courses[0].map, "react-native");
+  assert.equal(output.courses[0].map_kind, "skill");
 });

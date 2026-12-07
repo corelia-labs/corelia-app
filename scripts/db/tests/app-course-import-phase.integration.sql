@@ -17,7 +17,7 @@ BEGIN
   UPDATE public.profiles SET role = 'admin' WHERE id = actor_id;
   INSERT INTO public.app_course_imports (id, actor, digest, bytes) VALUES
     (first_import, actor_id, repeat('a',64), 1), (next_import, actor_id, repeat('b',64), 1);
-  payload := jsonb_build_object('source_id', source_uuid, 'slug', 'phase-import-test',
+  payload := jsonb_build_object('source_id', source_uuid, 'slug', 'phase-import-test', 'map', '{"kind":"skill","slug":"import-test"}'::jsonb,
     'primary_locale', 'en', 'course', '{"title":"Draft"}'::jsonb,
     'stuck_lessons', '[]'::jsonb, 'course_locales', '[]'::jsonb,
     'section_locales', '[]'::jsonb, 'lesson_locales', '[]'::jsonb,
@@ -114,7 +114,7 @@ BEGIN
     (initial_import, actor_id, repeat('a',64), 1), (noop_import, actor_id, repeat('b',64), 1),
     (pending_import, other_admin, repeat('c',64), 1), (stale_import, actor_id, repeat('d',64), 1),
     (lesson_import, actor_id, repeat('e',64), 1), (locale_import, actor_id, repeat('f',64), 1);
-  payload := jsonb_build_object('source_id', source_uuid, 'slug', 'noop-import-test',
+  payload := jsonb_build_object('source_id', source_uuid, 'slug', 'noop-import-test', 'map', '{"kind":"skill","slug":"import-test"}'::jsonb,
     'primary_locale', 'en', 'course', '{"title":"Draft"}'::jsonb,
     'stuck_lessons', '[]'::jsonb, 'course_locales', '[{"locale":"vi","data":{"title":"Bản nháp"}}]'::jsonb,
     'section_locales', '[]'::jsonb, 'lesson_locales', '[]'::jsonb,
@@ -300,7 +300,7 @@ BEGIN
     (first_id,actor,repeat('a',64),1,NULL),(update_id,actor,repeat('b',64),1,source),
     (conflict_id,actor,repeat('c',64),1,source),(wrong_id,actor,repeat('d',64),1,gen_random_uuid()),
     (baseline_id,actor,repeat('f',64),1,NULL);
-  body := jsonb_build_object('source_id',source,'slug','managed-draft-revision',
+  body := jsonb_build_object('source_id',source,'slug','managed-draft-revision', 'map', '{"kind":"skill","slug":"import-test"}'::jsonb,
     'primary_locale','en','course','{"title":"Draft","is_updating":false}'::jsonb,
     'stuck_lessons','[]'::jsonb,'course_locales','[{"locale":"vi","data":{"title":"Khóa"}}]'::jsonb,
     'section_locales','[]'::jsonb,
@@ -388,7 +388,7 @@ BEGIN
     (p2_id,actor,repeat('b',64),1,NULL),
     (fa_id,actor,repeat('c',64),1,source),
     (fa_conflict_id,actor,repeat('d',64),1,source);
-  body := jsonb_build_object('source_id',source,'slug','multiphase-fa-release',
+  body := jsonb_build_object('source_id',source,'slug','multiphase-fa-release', 'map', '{"kind":"skill","slug":"import-test"}'::jsonb,
     'primary_locale','en','course','{"title":"Draft","is_updating":true}'::jsonb,
     'stuck_lessons','[]'::jsonb,'course_locales','[]'::jsonb,
     'section_locales','[]'::jsonb,'lesson_locales','[]'::jsonb,
