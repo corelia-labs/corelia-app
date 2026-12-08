@@ -5,6 +5,7 @@ import Forminfocontact from "@/components/contact/forminfocontact.astro";
 import Footer from "@/components/common/footer.astro";
 import { useTranslations } from "@/i18n/translations";
 import BaseLayout from "@/layouts/BaseLayout.astro";
+import coreliaAcademyMono from "@/assets/landing/coreliaacademy-horizontal-onblack-mono.svg";
 // import { MailIcon, MapPinIcon, SendIcon, MessageCircleIcon, Building2Icon } from "@lucide/astro";
 
 const lang = "vi";
@@ -56,7 +57,7 @@ const t = useTranslations(lang);
     <div class="container max-w-[1200px] mx-auto px-4 xl:px-0 relative z-10">
       <div class="flex flex-col items-center text-center space-y-4">
         <img loading="lazy" decoding="async"
-          src="/Corelia_Academy_Logo_Dark.png"
+          src={coreliaAcademyMono.src}
           alt="Corelia Academy"
           class="h-10 md:h-12 w-auto object-contain mb-2"
           data-aos="fade-down" data-aos-delay="200"
