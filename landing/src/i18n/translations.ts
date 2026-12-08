@@ -633,6 +633,34 @@ export const translations = {
     "footer.email.submitting": "Đang gửi...",
     "footer.email.success": "Đăng ký thành công!",
     "footer.email.error": "Có lỗi xảy ra. Thử lại.",
+
+    // Brand kit
+    "brand.meta.title": "Brand Kit – Corelia Academy",
+    "brand.meta.description":
+      "Bộ logo Corelia, CoreliaAcademy và CoreliaLab ở dạng Primary, Mono, Simple, định dạng SVG và PNG, kèm gói tải .zip.",
+    "brand.title": "Brand Kit",
+    "brand.description": "Bộ nhận diện\nthương hiệu Corelia",
+    "brand.label.variant": "Biến thể",
+    "brand.label.shape": "Dạng",
+    "brand.label.background": "Nền",
+    "brand.label.format": "Định dạng",
+    "brand.variant.primary": "Primary",
+    "brand.variant.mono": "Mono",
+    "brand.variant.simple": "Simple",
+    "brand.shape.horizontal": "Ngang",
+    "brand.shape.fullHorizontal": "Ngang đầy đủ",
+    "brand.shape.vertical": "Dọc",
+    "brand.bg.onwhite": "Nền trắng",
+    "brand.bg.onblack": "Nền đen",
+    "brand.action.download": "Tải",
+    "brand.action.copy": "Sao chép SVG",
+    "brand.action.copied": "Đã sao chép",
+    "brand.action.failed": "Không thực hiện được",
+    "brand.action.zipSvg": "Tải tất cả SVG (.zip)",
+    "brand.action.zipPng": "Tải tất cả PNG (.zip)",
+    "brand.action.preparing": "Đang tạo file zip...",
+    "brand.note":
+      "Tải logo không trao quyền sở hữu thương hiệu. Dùng cho mục đích thương mại cần xin phép trước.",
   },
   en: {
     // marquee
@@ -1269,6 +1297,34 @@ export const translations = {
     "footer.email.submitting": "Sending...",
     "footer.email.success": "Subscribed!",
     "footer.email.error": "Something went wrong. Try again.",
+
+    // Brand kit
+    "brand.meta.title": "Brand Kit – Corelia Academy",
+    "brand.meta.description":
+      "Corelia, CoreliaAcademy and CoreliaLab logos in Primary, Mono and Simple, as SVG and PNG, with a .zip download.",
+    "brand.title": "Brand Kit",
+    "brand.description": "Corelia brand\nidentity kit",
+    "brand.label.variant": "Variant",
+    "brand.label.shape": "Layout",
+    "brand.label.background": "Background",
+    "brand.label.format": "Format",
+    "brand.variant.primary": "Primary",
+    "brand.variant.mono": "Mono",
+    "brand.variant.simple": "Simple",
+    "brand.shape.horizontal": "Horizontal",
+    "brand.shape.fullHorizontal": "Full horizontal",
+    "brand.shape.vertical": "Vertical",
+    "brand.bg.onwhite": "On white",
+    "brand.bg.onblack": "On black",
+    "brand.action.download": "Download",
+    "brand.action.copy": "Copy SVG",
+    "brand.action.copied": "Copied",
+    "brand.action.failed": "Something went wrong",
+    "brand.action.zipSvg": "Download all SVG (.zip)",
+    "brand.action.zipPng": "Download all PNG (.zip)",
+    "brand.action.preparing": "Preparing zip...",
+    "brand.note":
+      "Downloading a logo does not transfer ownership of the brand. Commercial use requires prior permission.",
   },
 } as const;
 

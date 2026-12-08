@@ -1,0 +1,30 @@
+---
+import Header from "@/components/common/header.astro";
+import Footer from "@/components/common/footer.astro";
+import HeroBrand from "@/components/brand/hero-brand.astro";
+import BrandLogos from "@/components/brand/brand-logos.tsx";
+import { useTranslations } from "@/i18n/translations";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const lang = "en";
+const t = useTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  title={t("brand.meta.title")}
+  description={t("brand.meta.description")}
+  canonicalUrl="https://corelia.academy/brand"
+  ogUrl="https://corelia.academy/brand"
+  ogImage="https://corelia.academy/corelia-og-site-v2-en.png"
+>
+  <Header />
+  <HeroBrand />
+  <section class="container mx-auto max-w-[1200px] px-3 py-16 xl:px-0">
+    <BrandLogos client:load lang={lang} />
+    <p class="mt-6 text-center text-xs font-light text-muted-foreground md:text-sm">
+      {t("brand.note")}
+    </p>
+  </section>
+  <Footer />
+</BaseLayout>
