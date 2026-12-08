@@ -199,57 +199,33 @@ export const APPROVED_PENDING_MIGRATION_PATHS = Object.freeze([
   "supabase/migrations/20261107151000_studio_start_claude_catalog_job.sql",
   "supabase/migrations/20261113185152_blog_posts.sql",
   "supabase/migrations/20261113185155_blog_posts_seed.sql",
+  "supabase/migrations/20261204185858_app_course_import.sql",
+  "supabase/migrations/20261205084131_app_course_import_phase_content.sql",
+  "supabase/migrations/20261205084912_app_course_import_noop.sql",
+  "supabase/migrations/20261205153300_app_course_release.sql",
+  "supabase/migrations/20261205165732_app_course_update_draft.sql",
+  "supabase/migrations/20261206171328_profile_username_rules.sql",
+  "supabase/migrations/20261207134114_app_course_authoring_telemetry.sql",
+  "supabase/migrations/20261207173622_course_map_columns.sql",
 ]);
 
 export const APPROVED_PENDING_VERSIONS = Object.freeze(
   APPROVED_PENDING_MIGRATION_PATHS.map((path) => path.match(/\/(\d{14})_/)[1]),
 );
 
-// Production ledger is verified through the AI project hide owner notification
-// migration. The Staging-validated Studio migrations and the blog posts table
-// and seed (#870) are pending.
+// Production ledger is verified through the blog posts seed migration (#870).
+// The Staging-validated app-mcp course import, release, draft update,
+// authoring telemetry and course map migrations and the profile username
+// rules (#908) are pending.
 const UNRELEASED_PENDING_VERSIONS = new Set([
-  "20261030164820",
-  "20261031213000",
-  "20261101090000",
-  "20261101120000",
-  "20261101130000",
-  "20261101140000",
-  "20261101150000",
-  "20261101160000",
-  "20261101170000",
-  "20261101180000",
-  "20261101200000",
-  "20261101220000",
-  "20261101230000",
-  "20261102000000",
-  "20261102010000",
-  "20261102020000",
-  "20261102173114",
-  "20261103000000",
-  "20261103010000",
-  "20261103020000",
-  "20261103030000",
-  "20261103094214",
-  "20261103112214",
-  "20261105120230",
-  "20261105140000",
-  "20261105150000",
-  "20261105160000",
-  "20261106015651",
-  "20261106080819",
-  "20261106084645",
-  "20261106091800",
-  "20261106100218",
-  "20261106101142",
-  "20261106125950",
-  "20261106125955",
-  "20261106135326",
-  "20261107140000",
-  "20261107150000",
-  "20261107151000",
-  "20261113185152",
-  "20261113185155",
+  "20261204185858",
+  "20261205084131",
+  "20261205084912",
+  "20261205153300",
+  "20261205165732",
+  "20261206171328",
+  "20261207134114",
+  "20261207173622",
 ]);
 
 export const PREVIOUSLY_RELEASED_APPROVED_VERSIONS = Object.freeze(
