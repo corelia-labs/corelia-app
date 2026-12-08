@@ -220,7 +220,7 @@
         "public": "公開",
         "private": "私人"
       },
-      "hint": "您的公開資料連結：/@{{handle}}",
+      "hint": "您的公開資料連結：/{{handle}}",
       "actions": {
         "makePrivate": "設為私人",
         "makePublic": "設為公開",
@@ -252,7 +252,8 @@
     "username": {
       "label": "使用者名稱",
       "placeholder": "例如 terrrancrypt",
-      "hint": "用於您的公開資料網址。"
+      "hint": "用於您的公開資料網址。",
+      "suggestions": "選擇建議的名稱"
     },
     "bio": {
       "label": "個人簡介",
@@ -284,6 +285,7 @@
       "updateFailed": "無法更新資訊。",
       "visibilityUpdateFailed": "無法更新資料可見性。",
       "usernameTaken": "此使用者名稱已被使用，請換一個。",
+      "usernameInvalid": "此使用者名稱無效。",
       "loadFailed": "無法載入您的資料，請檢查網路連線。",
       "invalidName": "姓名最多 160 個字元，且不能包含隱藏的控制字元。",
       "invalidText": "某個資料欄位過長或包含隱藏的控制字元，請縮短或重新輸入。"

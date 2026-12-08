@@ -11,7 +11,7 @@ export function routeSkeletonVariantForPath(pathname: string): RouteSkeletonVari
     /^\/instructor\/(profile|courses\/(new|[^/]+\/edit))$/.test(path)
   ) return "form";
   if (/^\/admin\/instructors\/[^/]+$/.test(path)) return "detail";
-  if (path.startsWith("/admin") || path.startsWith("/instructor/")) return "table";
+  if (/^\/admin(\/|$)/.test(path) || path.startsWith("/instructor/")) return "table";
   // TODO(legacy-account-cleanup): Xóa dòng cũ ở Lượt B
   // if (path.startsWith("/account") || /^\/projects\/(new|[^/]+\/edit)$/.test(path)) return "form";
   if (

@@ -220,7 +220,7 @@
         "public": "Public",
         "private": "Private"
       },
-      "hint": "Your public profile link: /@{{handle}}",
+      "hint": "Your public profile link: /{{handle}}",
       "actions": {
         "makePrivate": "Make private",
         "makePublic": "Make public",
@@ -252,7 +252,8 @@
     "username": {
       "label": "Username",
       "placeholder": "e.g. terrrancrypt",
-      "hint": "Used for your public profile URL."
+      "hint": "Used for your public profile URL.",
+      "suggestions": "Pick a suggested name"
     },
     "bio": {
       "label": "Bio",
@@ -284,6 +285,7 @@
       "updateFailed": "Unable to update information.",
       "visibilityUpdateFailed": "Unable to update profile visibility.",
       "usernameTaken": "This username is already taken. Please choose a different one.",
+      "usernameInvalid": "This username isn't valid.",
       "loadFailed": "Could not load your profile. Please check your connection.",
       "invalidName": "Use a name of at most 160 characters without hidden control characters.",
       "invalidText": "A profile field is too long or contains hidden control characters. Please shorten or re-enter it."

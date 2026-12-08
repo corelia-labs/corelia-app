@@ -220,7 +220,7 @@
         "public": "公开",
         "private": "私密"
       },
-      "hint": "您的公开资料链接：/@{{handle}}",
+      "hint": "您的公开资料链接：/{{handle}}",
       "actions": {
         "makePrivate": "设为私密",
         "makePublic": "设为公开",
@@ -252,7 +252,8 @@
     "username": {
       "label": "用户名",
       "placeholder": "例如 terrrancrypt",
-      "hint": "用于您的公开资料网址。"
+      "hint": "用于您的公开资料网址。",
+      "suggestions": "选择建议的名称"
     },
     "bio": {
       "label": "个人简介",
@@ -284,6 +285,7 @@
       "updateFailed": "无法更新信息。",
       "visibilityUpdateFailed": "无法更新资料可见性。",
       "usernameTaken": "此用户名已被占用，请换一个。",
+      "usernameInvalid": "此用户名无效。",
       "loadFailed": "无法加载您的资料，请检查网络连接。",
       "invalidName": "姓名最多 160 个字符，且不能包含隐藏的控制字符。",
       "invalidText": "某个资料字段过长或包含隐藏的控制字符，请缩短或重新输入。"

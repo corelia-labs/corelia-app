@@ -20,10 +20,16 @@ vi.mock("@/stores/authStore", () => {
 vi.mock("@/lib/profile", () => ({ updateProfileForUser: vi.fn() }));
 vi.mock("@/lib/queryClient", () => ({ queryClient: { invalidateQueries: vi.fn(async () => undefined) } }));
 vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+const suggestionsData = vi.hoisted(() => ({ value: [] as string[] }));
+vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: suggestionsData.value }) }));
+vi.mock("@/features/account/accountQueries", () => ({ usernameSuggestionsQueryOptions: vi.fn(() => ({})) }));
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let cleanup: (() => void) | undefined;
-beforeEach(() => { vi.mocked(updateProfileForUser).mockResolvedValue({} as never); });
+beforeEach(() => {
+  vi.mocked(updateProfileForUser).mockResolvedValue({} as never);
+  suggestionsData.value = [];
+});
 afterEach(() => { cleanup?.(); vi.clearAllMocks(); });
 
 async function renderAndOpen() {
@@ -70,5 +76,32 @@ describe("settings username row", () => {
     type("student2");
     await confirm();
     expect(modal()?.textContent).toContain("profile.errors.usernameTaken");
+  });
+
+  it("lists live suggestions without repeating the typed name and fills the input on pick", async () => {
+    vi.useFakeTimers();
+    try {
+      suggestionsData.value = ["jobs", "jobs_1", "jobs_2"];
+      await renderAndOpen();
+      type("jobs");
+      await act(async () => { vi.advanceTimersByTime(300); });
+      // The list floats in a portal, outside the modal, so it must not push the modal's content.
+      expect(modal()!.querySelector('[data-slot="dropdown-menu-content"]')).toBeNull();
+      const items = () => [...document.querySelectorAll<HTMLElement>('[data-slot="dropdown-menu-item"]')];
+      expect(items().map((item) => item.textContent)).toEqual(["jobs_1", "jobs_2"]);
+      await act(async () => items().find((item) => item.textContent === "jobs_1")!.click());
+      expect(input().value).toBe("jobs_1");
+      expect(items()).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("shows the invalid message when the database rejects the name", async () => {
+    vi.mocked(updateProfileForUser).mockRejectedValue(new Error("profile_username_reserved"));
+    await renderAndOpen();
+    type("jobs");
+    await confirm();
+    expect(modal()?.textContent).toContain("profile.errors.usernameInvalid");
   });
 });

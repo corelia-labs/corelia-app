@@ -156,9 +156,18 @@ async function trySetUsername(userId: string, username: string): Promise<Profile
   if (error) {
     const code = (error as unknown as { code?: string }).code;
     if (code === "23505") return null; // unique violation
+    // Rejected by the username rules (too short, reserved, bad shape): try the next candidate.
+    if (code === "23514" && error.message.includes("profile_username_")) return null;
     throw new Error(error.message);
   }
   return rowToProfile(data as Record<string, unknown>);
+}
+
+/** Up to 5 valid, unused usernames close to `base` (rules live in the database). */
+export async function suggestUsernames(base: string): Promise<string[]> {
+  const { data, error } = await supabase.rpc("suggest_usernames", { p_base: base });
+  if (error) throw new Error(error.message);
+  return (data as string[] | null) ?? [];
 }
 
 export async function ensureUsernameForUser(
@@ -428,16 +437,22 @@ export async function updateProfileAdmin(userId: string, updates: ProfileUpdate)
   }
 }
 
-async function fetchPublicProfileByHandleOnce(handle: string): Promise<PublicProfile | null> {
-  // Accept both `@handle` (canonical URL) and bare `handle`.
-  const h = handle.trim().replace(/^@+/, "");
+async function fetchPublicProfileByHandleOnce(handle: string, stripAt = true): Promise<PublicProfile | null> {
+  // Keep any @ that belongs to the username itself.
+  const h = handle.trim();
   if (!h) return null;
 
   // Escape LIKE wildcards: a username like `corelia_edu` contains `_`, which in
   // ILIKE matches any single character. Without escaping it can match multiple
   // rows, and `.maybeSingle()` then errors → the profile shows "User not found".
   const likeSafe = h.replace(/[\\%_]/g, (c) => `\\${c}`);
-  const filters = [`username.ilike.${likeSafe}`, `ocid.eq.${h}`];
+  // Quoted, so , ( ) in a username stay part of the value inside .or().
+  const quote = (value: string) => `"${value.replace(/[\\"]/g, "\\$&")}"`;
+  // PostgREST turns `*` into SQL `%` inside `ilike` (even if preceded by `\`), so fall back to exact `eq` when `*` is present.
+  const usernameFilter = h.includes("*")
+    ? `username.eq.${quote(h)}`
+    : `username.ilike.${quote(likeSafe)}`;
+  const filters = [usernameFilter, `ocid.eq.${quote(h)}`];
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(h)) {
     filters.push(`id.eq.${h}`);
   }
@@ -450,7 +465,9 @@ async function fetchPublicProfileByHandleOnce(handle: string): Promise<PublicPro
     .limit(1)
     .maybeSingle();
 
-  if (error || !data) return null;
+  if (error) return null;
+  // Old link /@username: the app added exactly one @, so retry without it once.
+  if (!data) return stripAt && h.startsWith("@") ? fetchPublicProfileByHandleOnce(h.slice(1), false) : null;
   return rowToPublicProfile(data as Record<string, unknown>);
 }
 

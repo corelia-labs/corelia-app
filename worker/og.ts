@@ -34,12 +34,26 @@ function ogRoute(path: string): { entity: Entity; id: string; meta: boolean } | 
   catch { return null; }
 }
 
+// Single-segment paths that are pages, not profiles.
+const PAGE_NAMES = new Set([
+  "account", "achievements", "admin", "api", "assets", "auth", "avatar", "career", "career-tracks",
+  "checkout", "claim", "cohorts", "components", "confirm-signup", "contests", "cora", "courses",
+  "email", "email-assets", "email-preview", "feed", "hackathons", "images", "instructor",
+  "instructors", "invites", "jobs", "leaderboard", "learn", "learning-path", "learning-principles",
+  "login", "logo", "notifications", "oauth", "ocid-redirect", "projects", "search", "settings",
+  "study", "u", "upgrade", "verify",
+]);
+
+// Single-segment paths that look like files (scanner traffic such as /wp-login.php), not profiles.
+const FILE_LIKE = /\.(?:php|aspx?|jsp|cgi|txt|xml|json|m?js|css|map|html?|ico|png|jpe?g|gif|svg|webp|woff2?|ttf|zip|gz|sql|bak|env|git)$/i;
+
 function pageRoute(path: string): { entity: Entity; id: string } | null {
-  const match = path.match(/^\/(?:projects\/([^/]+)|courses\/([^/]+)|hackathons\/([^/]+)|(?:@|%40)([^/]+))\/?$/i);
+  const match = path.match(/^\/(?:projects\/([^/]+)|courses\/([^/]+)|hackathons\/([^/]+)|([^/]+))\/?$/i);
   if (!match) return null;
   try {
     const id = decodeURIComponent(match[1] ?? match[2] ?? match[3] ?? match[4]);
-    if (!id || id === "new") return null;
+    if (!id || (!match[4] && id === "new")) return null;
+    if (match[4] && (PAGE_NAMES.has(id.toLowerCase()) || FILE_LIKE.test(id))) return null;
     return { entity: match[1] ? "project" : match[2] ? "course" : match[3] ? "hackathon" : "profile", id };
   } catch { return null; }
 }
@@ -196,6 +210,8 @@ export async function handleOgWorkerRequest(request: Request, env: OgWorkerEnv):
     return data ? rewriteOgHtml(asset, data) : noStore(asset);
   } catch (error) {
     console.error("[og-worker] metadata", { entity: page.entity, error: error instanceof Error ? error.message : "unknown" });
+    // A single-segment path may not be a profile, so never block the page.
+    if (page.entity === "profile") return noStore(asset);
     return new Response("OG metadata temporarily unavailable", {
       status: 503, headers: { ...NO_STORE, "Retry-After": "5" },
     });

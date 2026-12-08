@@ -78,6 +78,27 @@ describe("OG Worker routing", () => {
     expect(response?.headers.get("X-Robots-Tag")).toBeNull();
   });
 
+  it.each(["wp-login.php", "robots.txt", "favicon.ico", ".env", "Backup.SQL"])(
+    "does not look up a profile for the file-like path /%s",
+    async (path) => {
+      const upstream = vi.spyOn(globalThis, "fetch");
+      const response = await handleOgWorkerRequest(new Request(`${base}/${path}`, {
+        headers: { Accept: "text/html" },
+      }), env());
+      expect(response).toBeNull();
+      expect(upstream).not.toHaveBeenCalled();
+    },
+  );
+
+  it("still looks up a profile whose username contains a dot", async () => {
+    const upstream = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 404 }));
+    const response = await handleOgWorkerRequest(new Request(`${base}/john.doe`, {
+      headers: { Accept: "text/html" },
+    }), env());
+    expect(response?.status).toBe(200);
+    expect(upstream.mock.calls[0]?.[0].toString()).toContain("op=og.profile.meta");
+  });
+
   it.each([
     ["projects/example", "project"],
     ["courses/typescript-tu-co-ban-den-thuc-hanh-mau", "course"],

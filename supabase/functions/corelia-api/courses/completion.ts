@@ -186,7 +186,7 @@ export async function syncCourseCompletionIfReady(
         courseId,
         courseTitle: title,
         hasCertificate,
-        targetPath: username ? `/@${encodeURIComponent(username)}` : "/achievements",
+        targetPath: username ? `/${encodeURIComponent(username)}` : "/achievements",
       });
     }
   } catch (notificationErr) {
