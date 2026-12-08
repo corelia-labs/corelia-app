@@ -1,13 +1,23 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Info } from "@phosphor-icons/react";
+import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenuItemContent,
+  DropdownSuggestionContent,
+  DropdownSuggestionInput,
+  DropdownSuggestionItem,
+  DropdownSuggestionList,
+  DropdownSuggestions,
+} from "@/components/ui/dropdown-menu";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { TooltipPreview } from "@/components/ui/tooltip";
+import { usernameSuggestionsQueryOptions } from "@/features/account/accountQueries";
 import { updateProfileForUser } from "@/lib/profile";
 import { queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/stores/authStore";
@@ -20,6 +30,28 @@ function ChangeUsernameModal({ open, onOpenChange }: { open: boolean; onOpenChan
   const [username, setUsername] = useState(profile?.username ?? "");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  // The list shows while typing; Autocomplete closes it on an outside press or Escape.
+  const [listOpen, setListOpen] = useState(true);
+
+  // Live suggestions: ask the database 300 ms after the user stops typing.
+  const [debouncedName, setDebouncedName] = useState("");
+  const [pickedName, setPickedName] = useState<string | null>(null);
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setDebouncedName(username.trim()), 300);
+    return () => window.clearTimeout(timeout);
+  }, [username]);
+
+  const typed = username.trim().toLowerCase();
+  const showSuggestions =
+    typed.length >= 2 && typed !== (profile?.username ?? "").toLowerCase() && username !== pickedName;
+  const suggestionsQuery = useQuery(
+    usernameSuggestionsQueryOptions(user?.id, showSuggestions ? debouncedName : ""),
+  );
+  const suggestions = showSuggestions
+    ? (suggestionsQuery.data ?? []).filter((name) => name.toLowerCase() !== typed)
+    : [];
+  const suggestionsStale = debouncedName !== username.trim();
 
   async function handleSave() {
     if (!user || saving) return;
@@ -42,9 +74,11 @@ function ChangeUsernameModal({ open, onOpenChange }: { open: boolean; onOpenChan
       setError(
         raw.includes("profiles_username_lower_key") || raw.includes("duplicate key") || raw.includes("23505")
           ? t("profile.errors.usernameTaken")
-          : raw.includes("profile_text_invalid") || raw.includes("profile_username_too_long")
-            ? t("profile.errors.invalidText")
-            : raw || t("profile.errors.updateFailed"),
+          : /profile_username_(reserved|charset|length)/.test(raw)
+            ? t("profile.errors.usernameInvalid")
+            : raw.includes("profile_text_invalid") || raw.includes("profile_username_too_long")
+              ? t("profile.errors.invalidText")
+              : raw || t("profile.errors.updateFailed"),
       );
     } finally {
       setSaving(false);
@@ -63,16 +97,50 @@ function ChangeUsernameModal({ open, onOpenChange }: { open: boolean; onOpenChan
       confirmDisabled={saving}
       onConfirm={() => void handleSave()}
     >
-      <Field label={t("profile.username.label")} hint={t("profile.username.hint")} error={error}>
-        <Input
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
-          placeholder={t("profile.username.placeholder")}
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-        />
-      </Field>
+      <DropdownSuggestions
+        items={suggestions}
+        mode="none"
+        value={username}
+        onValueChange={(next, details) => {
+          // Pressing Escape when the suggestion list is closed should only close the modal, not wipe the input.
+          if (details.reason === "escape-key") return;
+          setUsername(next);
+          setError(null);
+          if (details.reason === "item-press") {
+            setPickedName(next);
+          }
+        }}
+        open={listOpen && suggestions.length > 0}
+        onOpenChange={setListOpen}
+      >
+        <Field label={t("profile.username.label")} hint={t("profile.username.hint")} error={error}>
+          <DropdownSuggestionInput
+            render={
+              <Input
+                ref={inputRef}
+                onFocus={() => setListOpen(true)}
+                placeholder={t("profile.username.placeholder")}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+              />
+            }
+          />
+        </Field>
+        <DropdownSuggestionContent
+          anchor={() => inputRef.current?.closest('[data-slot="input-field-control"]') ?? inputRef.current}
+          aria-label={t("profile.username.suggestions")}
+          className={suggestionsStale ? "opacity-60" : ""}
+        >
+          <DropdownSuggestionList>
+            {(name: string) => (
+              <DropdownSuggestionItem key={name} value={name}>
+                <DropdownMenuItemContent>{name}</DropdownMenuItemContent>
+              </DropdownSuggestionItem>
+            )}
+          </DropdownSuggestionList>
+        </DropdownSuggestionContent>
+      </DropdownSuggestions>
     </Modal>
   );
 }

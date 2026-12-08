@@ -90,7 +90,7 @@ describe("ProjectCard team preview", () => {
     expect(container.textContent).toContain("Owner Name");
     expect(container.querySelector('[data-slot="avatar"][data-avatar-type="brand-logos"][data-avatar-size="xlarge-2"]')).not.toBeNull();
     expect(container.querySelectorAll('[data-slot="avatar"][data-avatar-type="user"][data-avatar-size="small"]')).toHaveLength(1);
-    expect(container.querySelector('a[href="/@owner"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/owner"]')).not.toBeNull();
     act(() => root.unmount());
   });
 

@@ -208,6 +208,7 @@ test("Production workflow uses the technical frontend gate and preserves deploym
   assert.deepEqual(deployedFunctions, [
     "corelia-api",
     "generate-description",
+    "app-mcp",
     "cron-jobs",
     "cron-email-center",
     "generate-questions",

@@ -1,4 +1,5 @@
 import * as React from "react"
+import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { CaretDown } from "@phosphor-icons/react"
 import { Check, ChevronRight, Minus } from "lucide-react"
@@ -224,18 +225,25 @@ function DropdownMenuHeader({
   )
 }
 
+const DROPDOWN_CONTENT_CLASS =
+  "z-50 origin-(--transform-origin) text-body-small font-body duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-y-hidden data-closed:fade-out-0 data-closed:zoom-out-95"
+
+const DROPDOWN_CONTENT_MULTIPLE_LIST_CLASS =
+  "flex max-h-(--available-height) w-[349px] min-w-0 flex-col gap-2 overflow-x-auto overflow-y-hidden rounded-xl border-[0.5px] border-dropdown-container-border bg-dropdown-surface px-xs py-md text-dropdown-title shadow-dropdown"
+
 function DropdownMenuContent({
   align = "start",
   alignOffset = 0,
   side = "bottom",
   sideOffset = 4,
+  anchor,
   layout = "default",
   className,
   ...props
 }: MenuPrimitive.Popup.Props &
   Pick<
     MenuPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset"
+    "align" | "alignOffset" | "side" | "sideOffset" | "anchor"
   > & {
     layout?: DropdownMenuContentLayout
   }) {
@@ -243,6 +251,7 @@ function DropdownMenuContent({
     <MenuPrimitive.Portal>
       <MenuPrimitive.Positioner
         className="isolate z-50 outline-none"
+        anchor={anchor}
         align={align}
         alignOffset={alignOffset}
         side={side}
@@ -252,9 +261,9 @@ function DropdownMenuContent({
           data-slot="dropdown-menu-content"
           data-layout={layout}
           className={cn(
-            "z-50 origin-(--transform-origin) text-body-small font-body duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-y-hidden data-closed:fade-out-0 data-closed:zoom-out-95",
+            DROPDOWN_CONTENT_CLASS,
             layout === "multiple-list"
-              ? "flex max-h-(--available-height) w-[349px] min-w-0 flex-col gap-2 overflow-x-auto overflow-y-hidden rounded-xl border-[0.5px] border-dropdown-container-border bg-dropdown-surface px-xs py-md text-dropdown-title shadow-dropdown"
+              ? DROPDOWN_CONTENT_MULTIPLE_LIST_CLASS
               : "max-h-(--available-height) w-(--anchor-width) min-w-32 overflow-x-auto overflow-y-auto scrollbar-design rounded-lg border border-border bg-surface-overlay text-foreground",
             className
           )}
@@ -262,6 +271,86 @@ function DropdownMenuContent({
         />
       </MenuPrimitive.Positioner>
     </MenuPrimitive.Portal>
+  )
+}
+
+// An input with a floating list must use Autocomplete: Menu always traps focus with guards
+// when portalled, so Tab would leave the dialog and the list could not use the arrow keys.
+const DropdownSuggestions = AutocompletePrimitive.Root
+const DropdownSuggestionInput = AutocompletePrimitive.Input
+const DropdownSuggestionGroup = AutocompletePrimitive.Group
+const DropdownSuggestionGroupLabel = AutocompletePrimitive.GroupLabel
+
+function DropdownSuggestionContent({
+  align = "start",
+  alignOffset = 0,
+  side = "bottom",
+  sideOffset = 8,
+  anchor,
+  className,
+  ...props
+}: AutocompletePrimitive.Popup.Props &
+  Pick<
+    AutocompletePrimitive.Positioner.Props,
+    "align" | "alignOffset" | "side" | "sideOffset" | "anchor"
+  >) {
+  return (
+    <AutocompletePrimitive.Portal>
+      <AutocompletePrimitive.Positioner
+        className="isolate z-50 outline-none"
+        anchor={anchor}
+        align={align}
+        alignOffset={alignOffset}
+        side={side}
+        sideOffset={sideOffset}
+      >
+        <AutocompletePrimitive.Popup
+          data-slot="dropdown-menu-content"
+          data-layout="multiple-list"
+          className={cn(
+            DROPDOWN_CONTENT_CLASS,
+            DROPDOWN_CONTENT_MULTIPLE_LIST_CLASS,
+            "w-(--anchor-width)",
+            className
+          )}
+          {...props}
+        />
+      </AutocompletePrimitive.Positioner>
+    </AutocompletePrimitive.Portal>
+  )
+}
+
+function DropdownSuggestionList({
+  className,
+  ...props
+}: AutocompletePrimitive.List.Props) {
+  return (
+    <AutocompletePrimitive.List
+      data-slot="dropdown-menu-list"
+      className={cn(
+        "flex min-h-0 max-h-[275px] w-full flex-col overflow-y-auto scrollbar-design rounded-md px-1",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function DropdownSuggestionItem({
+  className,
+  ...props
+}: AutocompletePrimitive.Item.Props) {
+  return (
+    <AutocompletePrimitive.Item
+      data-slot="dropdown-menu-item"
+      data-size="small"
+      className={cn(
+        "cursor-pointer data-highlighted:bg-dropdown-hover",
+        dropdownRowClassName("small"),
+        className
+      )}
+      {...props}
+    />
   )
 }
 
@@ -637,6 +726,13 @@ export {
   DropdownMenuTrigger,
   DropdownMenuTriggerWithIndicator,
   DropdownMenuContent,
+  DropdownSuggestions,
+  DropdownSuggestionInput,
+  DropdownSuggestionContent,
+  DropdownSuggestionList,
+  DropdownSuggestionItem,
+  DropdownSuggestionGroup,
+  DropdownSuggestionGroupLabel,
   DropdownMenuItemContent,
   DropdownMenuHeader,
   DropdownMenuGroup,

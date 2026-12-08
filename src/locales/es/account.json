@@ -220,7 +220,7 @@
         "public": "Público",
         "private": "Privado"
       },
-      "hint": "Enlace de tu perfil público: /@{{handle}}",
+      "hint": "Enlace de tu perfil público: /{{handle}}",
       "actions": {
         "makePrivate": "Hacer privado",
         "makePublic": "Hacer público",
@@ -252,12 +252,13 @@
     "username": {
       "label": "Nombre de usuario",
       "placeholder": "p. ej. terrrancrypt",
-      "hint": "Se usa en la URL de tu perfil público."
+      "hint": "Se usa en la URL de tu perfil público.",
+      "suggestions": "Elige un nombre sugerido"
     },
     "bio": {
       "label": "Biografía",
       "placeholder": "Una breve presentación sobre ti…",
-      "hint": "Se mostrará en tu perfil público."
+      "hint": "Se mostrará en tu perfil público. Admite Markdown."
     },
     "website": {
       "label": "Sitio web",
@@ -284,6 +285,7 @@
       "updateFailed": "No se pudo actualizar la información.",
       "visibilityUpdateFailed": "No se pudo actualizar la visibilidad del perfil.",
       "usernameTaken": "Este nombre de usuario ya está en uso. Elige otro.",
+      "usernameInvalid": "Este nombre de usuario no es válido.",
       "loadFailed": "No se pudo cargar tu perfil. Revisa tu conexión.",
       "invalidName": "Usa un nombre de 160 caracteres como máximo y sin caracteres de control ocultos.",
       "invalidText": "Un campo del perfil es demasiado largo o contiene caracteres de control ocultos. Acórtalo o vuelve a escribirlo."
@@ -323,7 +325,7 @@
     "cards": {
       "originLabel": "Tipo de instructor",
       "organizationLabel": "Organización",
-      "headlineLabel": "Titular",
+      "headlineLabel": "Cargo / Especialidad",
       "websiteLabel": "Sitio web / Portafolio"
     },
     "tips": {
@@ -350,7 +352,7 @@
         "placeholder": "p. ej. Corelia, Empresa ABC, Universidad XYZ..."
       },
       "headline": {
-        "label": "Titular",
+        "label": "Cargo / Especialidad",
         "placeholder": "p. ej. Ingeniero frontend sénior, Mentor de análisis de datos..."
       },
       "bio": {

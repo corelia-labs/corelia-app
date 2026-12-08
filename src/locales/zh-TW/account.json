@@ -220,7 +220,7 @@
         "public": "公開",
         "private": "私人"
       },
-      "hint": "您的公開資料連結：/@{{handle}}",
+      "hint": "您的公開資料連結：/{{handle}}",
       "actions": {
         "makePrivate": "設為私人",
         "makePublic": "設為公開",
@@ -252,12 +252,13 @@
     "username": {
       "label": "使用者名稱",
       "placeholder": "例如 terrrancrypt",
-      "hint": "用於您的公開資料網址。"
+      "hint": "用於您的公開資料網址。",
+      "suggestions": "選擇建議的名稱"
     },
     "bio": {
       "label": "個人簡介",
       "placeholder": "簡短介紹一下您自己…",
-      "hint": "將顯示在您的公開資料中。"
+      "hint": "將顯示在您的公開資料中。支援 Markdown。"
     },
     "website": {
       "label": "網站",
@@ -284,6 +285,7 @@
       "updateFailed": "無法更新資訊。",
       "visibilityUpdateFailed": "無法更新資料可見性。",
       "usernameTaken": "此使用者名稱已被使用，請換一個。",
+      "usernameInvalid": "此使用者名稱無效。",
       "loadFailed": "無法載入您的資料，請檢查網路連線。",
       "invalidName": "姓名最多 160 個字元，且不能包含隱藏的控制字元。",
       "invalidText": "某個資料欄位過長或包含隱藏的控制字元，請縮短或重新輸入。"
@@ -323,7 +325,7 @@
     "cards": {
       "originLabel": "講師類型",
       "organizationLabel": "所屬機構",
-      "headlineLabel": "頭銜",
+      "headlineLabel": "頭銜 / 專長",
       "websiteLabel": "網站 / 作品集"
     },
     "tips": {
@@ -350,7 +352,7 @@
         "placeholder": "例如 Corelia、ABC 公司、XYZ 大學…"
       },
       "headline": {
-        "label": "頭銜",
+        "label": "頭銜 / 專長",
         "placeholder": "例如 資深前端工程師、資料分析導師…"
       },
       "bio": {

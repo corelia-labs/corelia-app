@@ -295,6 +295,7 @@ test("Production workflow is manual-only and does not require an approved releas
   // F-02 check: Workflow deploys only retained functions and runs remote cleanup.
   const expectedEdgeFunctions = [
     "corelia-api",
+    "app-mcp",
     "cron-jobs",
     "generate-description",
     "generate-questions",

@@ -5,7 +5,7 @@ import { useNavigate, NavLink, useLocation } from "react-router";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Input } from "@/components/ui/input";
 import { MenuIcon, Search } from "lucide-react";
-import { UserCircle, Gear, UserSwitch, Sun, Moon, CircleHalf } from "@phosphor-icons/react";
+import { UserCircle, Gear, UserSwitch, Sun, Moon, CircleHalf, MagnifyingGlass } from "@phosphor-icons/react";
 import { IconToggle } from "@/components/ui/toggle";
 import { setThemeWithTransition } from "@/lib/themeTransition";
 import { UserAvatar } from "@/components/UserAvatar";
@@ -25,8 +25,16 @@ import { useTheme } from "next-themes";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItemContent,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
+  DropdownSuggestionContent,
+  DropdownSuggestionGroup,
+  DropdownSuggestionGroupLabel,
+  DropdownSuggestionInput,
+  DropdownSuggestionItem,
+  DropdownSuggestionList,
+  DropdownSuggestions,
 } from "@/components/ui/dropdown-menu";
 import {
   searchResultsQueryOptions,
@@ -39,6 +47,9 @@ import { appPath } from "@/lib/appUrl";
 const RECENT_SEARCHES_KEY = "corelia.recentSearches.v1";
 const MAX_RECENT_SEARCHES = 8;
 const MAX_SUGGESTIONS = 8;
+const SEARCH_GROUP_LABEL_CLASS =
+  "px-md pb-xs pt-md font-body text-label-small text-dropdown-supporting";
+const SEARCH_NOTE_CLASS = "px-md py-md font-body text-body-small text-dropdown-supporting";
 
 function readRecentSearches(): string[] {
   if (typeof window === "undefined") return [];
@@ -172,12 +183,12 @@ export default function Header({ publicUI = false }: { publicUI?: boolean }) {
     () => [
       {
         to: profile?.username?.trim()
-          ? `/@${profile.username.trim()}`
+          ? `/${encodeURIComponent(profile.username.trim())}`
           : profile?.ocid?.trim()
-            ? `/@${profile.ocid.trim()}`
+            ? `/${encodeURIComponent(profile.ocid.trim())}`
             : profile?.id
-              ? `/@${profile.id}`
-              : "/account",
+              ? `/${encodeURIComponent(profile.id)}`
+              : "/account/settings",
         label: t("header.personalProfile"),
         icon: <UserCircle weight="duotone" aria-hidden />,
       },
@@ -229,17 +240,16 @@ export default function Header({ publicUI = false }: { publicUI?: boolean }) {
   //   setOcConnectOpen(true);
   // }
 
+  // The search form is hidden below md; close the list so it cannot outlive its input.
   useEffect(() => {
-    function onPointerDown(e: PointerEvent) {
-      if (!searchWrapRef.current) return;
-      if (!searchOpen) return;
-      const target = e.target as Node | null;
-      if (target && searchWrapRef.current.contains(target)) return;
-      setSearchOpen(false);
-    }
-    window.addEventListener("pointerdown", onPointerDown);
-    return () => window.removeEventListener("pointerdown", onPointerDown);
-  }, [searchOpen]);
+    if (typeof window.matchMedia !== "function") return;
+    const query = window.matchMedia("(min-width: 768px)");
+    const onChange = () => {
+      if (!query.matches) setSearchOpen(false);
+    };
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }, []);
 
   useEffect(() => {
     const handle = window.setTimeout(() => setDebouncedSearchText(searchText.trim()), 180);
@@ -476,185 +486,179 @@ export default function Header({ publicUI = false }: { publicUI?: boolean }) {
             void handleSearchSubmit(searchText);
           }}
         >
-          <div
-            ref={searchWrapRef}
-            className="relative min-w-0 w-full max-w-[400px]"
+          <DropdownSuggestions
+            mode="none"
+            value={searchText}
+            onValueChange={(next, details) => {
+              // Each row runs its own onClick; picking one must not overwrite the typed text.
+              if (details.reason === "item-press") return;
+              setSearchText(next);
+              // Only typing opens the list; Escape clears the text and must leave it closed.
+              if (details.reason === "input-change") {
+                setSearchOpen(
+                  next.trim().length > 0 ||
+                    recentSearches.length > 0 ||
+                    trending.length > 0,
+                );
+              }
+            }}
+            open={
+              searchOpen &&
+              (searchText.trim().length > 0 ||
+                recentSearches.length > 0 ||
+                trending.length > 0 ||
+                suggestionsLoading)
+            }
+            onOpenChange={(nextOpen, details) => {
+              // Clearing the query back to "" should return to Recent/Trending instead of closing the popup.
+              if (!nextOpen && details.reason === "input-clear" && (recentSearches.length > 0 || trending.length > 0)) {
+                return;
+              }
+              setSearchOpen(nextOpen);
+            }}
           >
-            <Input
-              type="search"
-              variant="icon-leading"
-              value={searchText}
-              onChange={(e) => {
-                setSearchText(e.target.value);
-                setSearchOpen(true);
-              }}
-              onFocus={() => {
-                const hasAnything =
-                  searchText.trim().length > 0 ||
-                  readRecentSearches().length > 0 ||
-                  trending.length > 0;
+            <div
+              ref={searchWrapRef}
+              className="relative min-w-0 w-full max-w-[400px]"
+            >
+              <DropdownSuggestionInput
+                render={
+                  <Input
+                    type="search"
+                    variant="icon-leading"
+                    onKeyDown={(e) => {
+                      // Chrome clears a type="search" field on Escape and fires an input event that would reopen the list.
+                      if (e.key === "Escape" && searchOpen) e.preventDefault();
+                    }}
+                    onFocus={() => {
+                      const hasAnything =
+                        searchText.trim().length > 0 ||
+                        readRecentSearches().length > 0 ||
+                        trending.length > 0;
 
-                setSearchOpen(hasAnything);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") {
-                  setSearchOpen(false);
+                      setSearchOpen(hasAnything);
+                    }}
+                    placeholder={t("search.placeholder")}
+                    aria-label={t("search.placeholder")}
+                  />
                 }
-              }}
-              placeholder={t("search.placeholder")}
-              aria-label={t("search.placeholder")}
-            />
-            {searchOpen &&
-            (searchText.trim().length > 0 ||
-              recentSearches.length > 0 ||
-              trending.length > 0 ||
-              suggestionsLoading) ? (
-              <div className="absolute left-0 right-0 top-[calc(100%+10px)] z-50 overflow-hidden rounded-xl border border-border bg-surface-overlay">
-                <div className="scrollbar-design max-h-[60vh] overflow-auto p-2">
-                  {searchText.trim() ? (
-                    <button
-                      type="button"
-                      className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm transition-colors duration-150 hover:bg-surface-raised"
+              />
+            </div>
+            <DropdownSuggestionContent anchor={searchWrapRef}>
+              <DropdownSuggestionList className="max-h-[60vh]">
+                {searchText.trim() ? (
+                  <DropdownSuggestionItem
+                    value={`search:${searchText.trim()}`}
+                    onClick={() => void handleSearchSubmit(searchText)}
+                  >
+                    <DropdownMenuItemContent
+                      leading={<MagnifyingGlass className="size-full" weight="duotone" aria-hidden />}
+                      supportingText={t("search.suggest.enterToSeeAll")}
+                    >
+                      {t("search.suggest.searchFor", { query: searchText.trim() })}
+                    </DropdownMenuItemContent>
+                  </DropdownSuggestionItem>
+                ) : null}
+
+                {!searchText.trim() ? (
+                  <>
+                    {recentSearches.length ? (
+                      <DropdownSuggestionGroup>
+                        <DropdownSuggestionGroupLabel className={SEARCH_GROUP_LABEL_CLASS}>
+                          {t("search.suggest.recent")}
+                        </DropdownSuggestionGroupLabel>
+                        {recentSearches.map((q) => (
+                          <DropdownSuggestionItem
+                            key={`recent:${q}`}
+                            value={`recent:${q}`}
+                            onClick={() => void handleSearchSubmit(q)}
+                          >
+                            <DropdownMenuItemContent
+                              leading={<MagnifyingGlass className="size-full" weight="duotone" aria-hidden />}
+                            >
+                              {q}
+                            </DropdownMenuItemContent>
+                          </DropdownSuggestionItem>
+                        ))}
+                      </DropdownSuggestionGroup>
+                    ) : null}
+
+                    {trending.length ? (
+                      <DropdownSuggestionGroup>
+                        <DropdownSuggestionGroupLabel className={SEARCH_GROUP_LABEL_CLASS}>
+                          {t("search.suggest.trending")}
+                        </DropdownSuggestionGroupLabel>
+                        {trending.map((row) => (
+                          <DropdownSuggestionItem
+                            key={`trend:${row.query}`}
+                            value={`trend:${row.query}`}
+                            onClick={() => void handleSearchSubmit(row.query)}
+                          >
+                            <DropdownMenuItemContent
+                              leading={<MagnifyingGlass className="size-full" weight="duotone" aria-hidden />}
+                            >
+                              {row.query}
+                            </DropdownMenuItemContent>
+                          </DropdownSuggestionItem>
+                        ))}
+                      </DropdownSuggestionGroup>
+                    ) : null}
+                  </>
+                ) : !suggestionsLoading && !suggestionsError && suggestions.length ? (
+                  <DropdownSuggestionGroup>
+                    <DropdownSuggestionGroupLabel className={SEARCH_GROUP_LABEL_CLASS}>
+                      {t("search.suggest.suggestions")}
+                    </DropdownSuggestionGroupLabel>
+                    {suggestions.map((item) => (
+                      <DropdownSuggestionItem
+                        key={`${item.entity_type}:${item.entity_id}`}
+                        value={`result:${item.entity_type}:${item.entity_id}`}
+                        onClick={() => {
+                          addRecentSearch(searchText.trim());
+                          setRecentSearches(readRecentSearches());
+                          setSearchOpen(false);
+                          navigate(item.href);
+                        }}
+                      >
+                        <DropdownMenuItemContent
+                          supportingText={[
+                            t(`search.group.${item.entity_type}` as never, {
+                              defaultValue: item.entity_type,
+                            }),
+                            item.subtitle,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        >
+                          {item.title}
+                        </DropdownMenuItemContent>
+                      </DropdownSuggestionItem>
+                    ))}
+                    <DropdownSuggestionItem
+                      value="all"
                       onClick={() => void handleSearchSubmit(searchText)}
                     >
-                      <div className="min-w-0">
-                        <div className="truncate font-medium text-foreground">
-                          {t("search.suggest.searchFor", {
-                            query: searchText.trim(),
-                          })}
-                        </div>
-                        <div className="mt-0.5 text-xs text-foreground-muted">
-                          {t("search.suggest.enterToSeeAll")}
-                        </div>
-                      </div>
-                      <Search
-                        className="size-4 text-foreground-muted"
-                        aria-hidden
-                      />
-                    </button>
-                  ) : null}
-
-                  {!searchText.trim() ? (
-                    <div className="grid gap-3 p-1">
-                      {recentSearches.length ? (
-                        <div>
-                          <div className="px-2 py-1 text-xs font-medium text-foreground-muted">
-                            {t("search.suggest.recent")}
-                          </div>
-                          <div className="grid">
-                            {recentSearches.map((q) => (
-                              <button
-                                key={`recent:${q}`}
-                                type="button"
-                                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors duration-150 hover:bg-surface-raised"
-                                onClick={() => void handleSearchSubmit(q)}
-                              >
-                                <Search
-                                  className="size-4 text-foreground-muted"
-                                  aria-hidden
-                                />
-                                <span className="truncate text-foreground">
-                                  {q}
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ) : null}
-
-                      {trending.length ? (
-                        <div>
-                          <div className="px-2 py-1 text-xs font-medium text-foreground-muted">
-                            {t("search.suggest.trending")}
-                          </div>
-                          <div className="grid">
-                            {trending.map((row) => (
-                              <button
-                                key={`trend:${row.query}`}
-                                type="button"
-                                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors duration-150 hover:bg-surface-raised"
-                                onClick={() =>
-                                  void handleSearchSubmit(row.query)
-                                }
-                              >
-                                <Search
-                                  className="size-4 text-foreground-muted"
-                                  aria-hidden
-                                />
-                                <span className="truncate text-foreground">
-                                  {row.query}
-                                </span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      ) : null}
-                    </div>
-                  ) : suggestionsLoading ? (
-                    <div className="px-3 py-2 text-sm text-foreground-muted">
-                      {t("status.loading")}
-                    </div>
-                  ) : suggestionsError ? (
-                    <div className="px-3 py-2 text-sm text-foreground-muted">
-                      {suggestionsError}
-                    </div>
-                  ) : suggestions.length ? (
-                    <div className="mt-1 grid">
-                      <div className="px-2 py-1 text-xs font-medium text-foreground-muted">
-                        {t("search.suggest.suggestions")}
-                      </div>
-                      {suggestions.map((item) => (
-                        <button
-                          key={`${item.entity_type}:${item.entity_id}`}
-                          type="button"
-                          className="flex w-full items-start gap-3 rounded-lg px-3 py-2 text-left transition-colors duration-150 hover:bg-surface-raised"
-                          onClick={() => {
-                            addRecentSearch(searchText.trim());
-                            setRecentSearches(readRecentSearches());
-                            setSearchOpen(false);
-                            navigate(item.href);
-                          }}
-                        >
-                          <div className="min-w-0">
-                            <div className="truncate text-sm font-medium text-foreground">
-                              {item.title}
-                            </div>
-                            <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-foreground-muted">
-                              <span className="rounded-full border border-border bg-surface-base px-2 py-0.5">
-                                {t(
-                                  `search.group.${item.entity_type}` as never,
-                                  {
-                                    defaultValue: item.entity_type,
-                                  },
-                                )}
-                              </span>
-                              {item.subtitle ? (
-                                <span className="truncate">
-                                  {item.subtitle}
-                                </span>
-                              ) : null}
-                            </div>
-                          </div>
-                        </button>
-                      ))}
-
-                      <button
-                        type="button"
-                        className="mt-1 flex w-full items-center justify-center rounded-lg px-3 py-2 text-sm text-foreground-muted transition-colors duration-150 hover:bg-surface-raised"
-                        onClick={() => void handleSearchSubmit(searchText)}
-                      >
+                      <DropdownMenuItemContent>
                         {t("search.suggest.viewAllResults")}
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="px-3 py-2 text-sm text-foreground-muted">
-                      {t("search.suggest.noQuickResults")}
-                    </div>
-                  )}
+                      </DropdownMenuItemContent>
+                    </DropdownSuggestionItem>
+                  </DropdownSuggestionGroup>
+                ) : null}
+              </DropdownSuggestionList>
+              {/* Notes are not options, so they stay outside the listbox. */}
+              {searchText.trim() && suggestionsLoading ? (
+                <div role="status" className={SEARCH_NOTE_CLASS}>{t("status.loading")}</div>
+              ) : searchText.trim() && suggestionsError ? (
+                <div role="status" className={SEARCH_NOTE_CLASS}>{suggestionsError}</div>
+              ) : searchText.trim() && !suggestions.length ? (
+                <div role="status" className={SEARCH_NOTE_CLASS}>
+                  {t("search.suggest.noQuickResults")}
                 </div>
-              </div>
-            ) : null}
-          </div>
+              ) : null}
+            </DropdownSuggestionContent>
+          </DropdownSuggestions>
+          {/* Autocomplete adds a hidden text input to the form; without a submit button Enter no longer submits. */}
+          <button type="submit" hidden tabIndex={-1} aria-hidden="true" />
         </form>
 
         <div className="flex items-center gap-2">

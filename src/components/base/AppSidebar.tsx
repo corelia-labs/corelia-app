@@ -259,7 +259,7 @@ export default function AppSidebar({
                   const isActive =
                     item.href === "/"
                       ? pathname === "/"
-                      : pathname.startsWith(item.href);
+                      : pathname === item.href || pathname.startsWith(`${item.href}/`);
                   return (
                     <SidebarMenuItem key={item.href}>
                       <SidebarMenuButton
@@ -303,7 +303,7 @@ export default function AppSidebar({
                     size="appNav"
                     className="rounded-md min-h-0! p-2md"
                     tooltip={t("nav.instructorManagement")}
-                    isActive={pathname.startsWith("/instructor")}
+                    isActive={/^\/instructors?(\/|$)/.test(pathname)}
                     render={
                       <NavLink
                         to="/instructor/courses"

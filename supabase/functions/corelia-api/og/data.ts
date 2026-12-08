@@ -149,8 +149,8 @@ function internalAvatarPath(value: unknown, profileId: string): string | null {
   } catch { return null; }
 }
 
-async function profileCard(db: SupabaseClient, id: string): Promise<Omit<OgCard, "revision"> | null> {
-  const handle = id.replace(/^@/, "");
+async function profileCard(db: SupabaseClient, id: string, stripAt = true): Promise<Omit<OgCard, "revision"> | null> {
+  const handle = id;
   const escapedHandle = handle.replace(/[\\%_]/g, character => `\\${character}`);
   let { data: row, error } = await db.from("public_profiles")
     .select("id,username,ocid,full_name,bio,avatar_url,avatar_seed,avatar_config,updated_at")
@@ -162,7 +162,8 @@ async function profileCard(db: SupabaseClient, id: string): Promise<Omit<OgCard,
       .eq("profile_public", true).ilike("ocid", escapedHandle).maybeSingle());
     if (error) throw error;
   }
-  if (!row) return null;
+  // Old links added exactly one @, so retry without it once and stop.
+  if (!row) return stripAt && id.startsWith("@") ? profileCard(db, id.slice(1), false) : null;
   const canonicalId = safeId(String(row.username ?? row.ocid ?? ""));
   if (!canonicalId) return null;
   const { data: skills, error: skillError } = await db.rpc("list_profile_course_skills", { p_profile_id: row.id });
@@ -177,7 +178,7 @@ async function profileCard(db: SupabaseClient, id: string): Promise<Omit<OgCard,
     avatar: { seed: typeof row.avatar_seed === "string" && /^[0-9a-f-]{36}$/i.test(row.avatar_seed)
       ? row.avatar_seed : row.id, config: safeAvatarConfig(row.avatar_config, avatarAssets) },
     dateLabel: null,
-    updatedAt: row.updated_at, canonicalUrl: `${appBaseUrl()}/@${encodeURIComponent(canonicalId)}`,
+    updatedAt: row.updated_at, canonicalUrl: `${appBaseUrl()}/${encodeURIComponent(canonicalId)}`,
   };
 }
 

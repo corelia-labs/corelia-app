@@ -73,6 +73,10 @@ export async function searchPublic(query: string, limit: number, offset = 0, loc
           }
         : {}),
       ...(localized?.title ? { title: localized.title } : {}),
+      // The RPC builds `/u/<username>` without escaping; encode the handle so legacy names stay linkable.
+      ...(row.entity_type === "profile" && row.href.startsWith("/u/")
+        ? { href: `/u/${encodeURIComponent(row.href.slice("/u/".length))}` }
+        : {}),
     };
   });
 }

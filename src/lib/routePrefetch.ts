@@ -27,33 +27,45 @@ export const routeChunks = {
   jobDetail: routeChunk(() => import("@/pages/jobs/JobDetailPage")),
   jobMarket: routeChunk(() => import("@/pages/jobs/JobMarketPage")),
   login: routeChunk(() => import("@/pages/login/Auth")),
-  account: routeChunk(() => import("@/pages/account/Account")),
+  // TODO(legacy-account): Đã khóa giao diện Account cũ; chuyển prefetch sang Settings & CV mới.
+  // account: routeChunk(() => import("@/pages/account/Account")),
+  accountSettings: routeChunk(() =>
+    import("@/pages/account/AccountSettingsRoute").then((m) => ({ default: m.AccountSettingsRoute })),
+  ),
+  accountCv: routeChunk(() =>
+    import("@/pages/account/AccountCvRoute").then((m) => ({ default: m.AccountCvRoute })),
+  ),
   achievements: routeChunk(() => import("@/pages/achievements")),
   instructorLayout: routeChunk(() => import("@/pages/instructor/InstructorLayout")),
   adminLayout: routeChunk(() => import("@/pages/admin/AdminLayout")),
 };
+
+const isRoute = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
 
 const routeLoaders: Array<{
   matches: (pathname: string) => boolean;
   load: () => Promise<unknown>;
 }> = [
   { matches: (path) => path === "/", load: routeChunks.home.load },
-  { matches: (path) => path.startsWith("/feed"), load: routeChunks.feed.load },
+  { matches: (path) => isRoute(path, "/feed"), load: routeChunks.feed.load },
   { matches: (path) => /^\/courses\/[^/]+$/.test(path), load: routeChunks.courseDetail.load },
-  { matches: (path) => path.startsWith("/courses"), load: routeChunks.courses.load },
+  { matches: (path) => isRoute(path, "/courses"), load: routeChunks.courses.load },
   { matches: (path) => /^\/projects\/[^/]+$/.test(path) && path !== "/projects/new", load: routeChunks.projectDetail.load },
   { matches: (path) => path === "/projects", load: routeChunks.projects.load },
   { matches: (path) => /^\/hackathons\/[^/]+/.test(path), load: routeChunks.hackathonLayout.load },
   { matches: (path) => path === "/hackathons", load: routeChunks.hackathons.load },
-  { matches: (path) => path.startsWith("/jobs/market"), load: routeChunks.jobMarket.load },
-  { matches: (path) => path.startsWith("/jobs/saved") || path.startsWith("/jobs/applied") || path.startsWith("/jobs/hidden"), load: () => import("@/pages/jobs/UserJobsPage") },
+  { matches: (path) => isRoute(path, "/jobs/market"), load: routeChunks.jobMarket.load },
+  { matches: (path) => isRoute(path, "/jobs/saved") || isRoute(path, "/jobs/applied") || isRoute(path, "/jobs/hidden"), load: () => import("@/pages/jobs/UserJobsPage") },
   { matches: (path) => /^\/jobs\/[^/]+/.test(path), load: routeChunks.jobDetail.load },
-  { matches: (path) => path.startsWith("/jobs"), load: routeChunks.jobs.load },
-  { matches: (path) => path.startsWith("/login"), load: routeChunks.login.load },
-  { matches: (path) => path.startsWith("/account"), load: routeChunks.account.load },
-  { matches: (path) => path.startsWith("/achievements"), load: routeChunks.achievements.load },
-  { matches: (path) => path.startsWith("/instructor"), load: routeChunks.instructorLayout.load },
-  { matches: (path) => path.startsWith("/admin"), load: routeChunks.adminLayout.load },
+  { matches: (path) => isRoute(path, "/jobs"), load: routeChunks.jobs.load },
+  { matches: (path) => isRoute(path, "/login"), load: routeChunks.login.load },
+  { matches: (path) => path === "/account/cv", load: routeChunks.accountCv.load },
+  // TODO(legacy-account-cleanup): Xóa dòng cũ ở Lượt B
+  // { matches: (path) => path.startsWith("/account"), load: routeChunks.accountSettings.load },
+  { matches: (path) => path === "/account/settings", load: routeChunks.accountSettings.load },
+  { matches: (path) => isRoute(path, "/achievements"), load: routeChunks.achievements.load },
+  { matches: (path) => isRoute(path, "/instructor"), load: routeChunks.instructorLayout.load },
+  { matches: (path) => isRoute(path, "/admin"), load: routeChunks.adminLayout.load },
 ];
 
 const pendingOrLoaded = new Set<() => Promise<unknown>>();

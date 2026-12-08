@@ -78,7 +78,7 @@ export function ProjectCard({
     {
       id: project.owner_id,
       label: ownerName,
-      href: ownerHandle ? `/@${ownerHandle}` : null,
+      href: ownerHandle ? `/${encodeURIComponent(ownerHandle)}` : null,
       avatarUrl: ownerAvatarUrl,
       avatarSeed: ownerAvatarSeed,
       avatarConfig: ownerAvatarConfig,
@@ -88,7 +88,7 @@ export function ProjectCard({
       .map((member) => ({
         id: member.user_id,
         label: member.full_name?.trim() || member.username?.trim() || t("projects.editor.builder"),
-        href: `/@${member.username?.trim() || member.id}`,
+        href: `/${encodeURIComponent(member.username?.trim() || member.id)}`,
         avatarUrl: member.avatar_url,
         avatarSeed: member.avatar_seed,
         avatarConfig: member.avatar_config,
@@ -113,7 +113,7 @@ export function ProjectCard({
         size="Small"
       />
       {ownerHandle ? (
-        <NavLink to={`/@${ownerHandle}`} className="min-w-0 truncate text-foreground-subtle hover:underline">
+        <NavLink to={`/${encodeURIComponent(ownerHandle)}`} className="min-w-0 truncate text-foreground-subtle hover:underline">
           {ownerName}
         </NavLink>
       ) : (
