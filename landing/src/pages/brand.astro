@@ -2,7 +2,7 @@
 import Header from "@/components/common/header.astro";
 import Footer from "@/components/common/footer.astro";
 import HeroBrand from "@/components/brand/hero-brand.astro";
-import BrandLogos from "@/components/brand/brand-logos.tsx";
+import BrandKit from "@/components/brand/brand-kit.astro";
 import { useTranslations } from "@/i18n/translations";
 import BaseLayout from "@/layouts/BaseLayout.astro";
 
@@ -20,11 +20,6 @@ const t = useTranslations(lang);
 >
   <Header />
   <HeroBrand />
-  <section class="container mx-auto max-w-[1200px] px-3 py-16 xl:px-0">
-    <BrandLogos client:load lang={lang} />
-    <p class="mt-6 text-center text-xs font-light text-muted-foreground md:text-sm">
-      {t("brand.note")}
-    </p>
-  </section>
+  <BrandKit />
   <Footer />
 </BaseLayout>
