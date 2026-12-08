@@ -1,0 +1,25 @@
+---
+import Header from "@/components/common/header.astro";
+import Footer from "@/components/common/footer.astro";
+import HeroBrand from "@/components/brand/hero-brand.astro";
+import BrandKit from "@/components/brand/brand-kit.astro";
+import { useTranslations } from "@/i18n/translations";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const lang = "vi";
+const t = useTranslations(lang);
+---
+
+<BaseLayout
+  lang={lang}
+  title={t("brand.meta.title")}
+  description={t("brand.meta.description")}
+  canonicalUrl="https://corelia.academy/vi/brand"
+  ogUrl="https://corelia.academy/vi/brand"
+  ogImage="https://corelia.academy/corelia-og-site-v2-vi.png"
+>
+  <Header />
+  <HeroBrand />
+  <BrandKit />
+  <Footer />
+</BaseLayout>

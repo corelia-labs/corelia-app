@@ -3,6 +3,7 @@ import StripeBand from "@/components/common/StripeBand.astro";
 import { getLangFromUrl } from "@/i18n/utils";
 import { useTranslations } from "@/i18n/translations";
 import Herocontact from "@/assets/herocontact.jpg";
+import coreliaAcademyMono from "@/assets/landing/coreliaacademy-horizontal-onblack-mono.svg";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -317,7 +318,7 @@ const cofounder = splitTeamName(t("contact.team.cofounder.name"));
                                 {t("contact.team.title")}
                             </h3>
                             <img loading="lazy" decoding="async"
-                                src="/Corelia_Academy_Logo_Dark.png"
+                                src={coreliaAcademyMono.src}
                                 alt="Corelia Academy"
                                 class="-ml-3 h-[75px] mr-auto w-auto object-contain"
                             />

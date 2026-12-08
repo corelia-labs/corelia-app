@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { gsap } from "gsap";
 import { useAutoPlay } from "@/hooks/useAutoPlay";
+import coreliaAcademyMono from "@/assets/landing/coreliaacademy-horizontal-onblack-mono.svg";
 
 type Mentor = { name: string; title: string; photo: string };
 
@@ -72,7 +73,7 @@ const MentorsCarousel = ({ mentors }: { mentors: Mentor[] }) => {
             </div>
 
             <div className="relative flex h-[120px] md:h-[200px] items-center justify-center border-t border-border bg-border">
-                <img loading="lazy" decoding="async" src="/Corelia_Academy_Logo_Dark.png" alt="Corelia Academy" className="h-[30px] md:h-16 w-auto scale-[1.5] md:scale-none"/>
+                <img loading="lazy" decoding="async" src={coreliaAcademyMono.src} alt="Corelia Academy" className="h-[30px] md:h-16 w-auto scale-[1.5] md:scale-none"/>
                 <span className="absolute left-3 top-3 size-[6px] bg-foreground-muted" />
                 <span className="absolute right-3 top-3 size-[6px] bg-foreground-muted" />
                 <span className="absolute bottom-3 left-3 size-[6px] bg-foreground-muted" />

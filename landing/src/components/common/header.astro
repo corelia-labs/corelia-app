@@ -2,6 +2,7 @@
 import LanguageSwitcher from "./LanguageSwitcher.astro";
 import { getLangFromUrl, useTranslatedPath } from "@/i18n/utils";
 import { useTranslations } from "@/i18n/translations";
+import coreliaAcademyMono from "@/assets/landing/coreliaacademy-horizontal-onblack-mono.svg";
 
 type Props = {
   languageHrefs?: Record<string, string>;
@@ -38,6 +39,10 @@ const navItems = [
     label: t("nav.contact"),
     href: translatePath("/contact"),
   },
+  {
+    label: t("nav.brand"),
+    href: translatePath("/brand"),
+  },
 ];
 ---
 
@@ -51,7 +56,7 @@ const navItems = [
         <div class="flex shrink-0 items-center">
           <a href={translatePath("/")} aria-label={t("nav.home")}>
             <img
-              src="/Corelia_Academy_Logo_Dark.png"
+              src={coreliaAcademyMono.src}
               alt="Corelia Academy"
               class="h-7 w-auto cursor-pointer object-contain sm:h-8 xl:h-10"
             />

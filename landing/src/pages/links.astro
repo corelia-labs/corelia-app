@@ -2,6 +2,7 @@
 import BaseLayout from "@/layouts/BaseLayout.astro";
 import StripeBand from "@/components/common/StripeBand.astro";
 import HeroBackground from "@/assets/landing/hero-background.jpg";
+import coreliaAcademyMono from "@/assets/landing/coreliaacademy-horizontal-onblack-mono.svg";
 
 const appOrigin = String(
   import.meta.env.PUBLIC_APP_URL ?? "/learn",
@@ -32,7 +33,7 @@ const links = [
     <div class="links-content">
       <header class="brand-bar">
         <a class="brand" href="/" aria-label="Corelia Academy home">
-          <img loading="lazy" decoding="async" src="/Corelia_Academy_Logo_Dark.png" alt="" width="750" height="300" />
+          <img loading="lazy" decoding="async" src={coreliaAcademyMono.src} alt="" width="750" height="300" />
         </a>
         <h1 class="page-label">CONNECT WITH US</h1>
       </header>

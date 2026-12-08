@@ -2,6 +2,7 @@
 import { getLangFromUrl } from "@/i18n/utils";
 import { useTranslations } from "@/i18n/translations";
 import HeroCarousel from "@/components/roadmap/hero-carousel";
+import coreliaAcademyMono from "@/assets/landing/coreliaacademy-horizontal-onblack-mono.svg";
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -22,15 +23,15 @@ const heroSlides = [
 
 // MOCK — logo nhà tài trợ
 const sponsors = [
-    "/Corelia_Academy_Logo_Dark.png",
-    "/Corelia_Academy_Logo_Dark.png",
-    "/Corelia_Academy_Logo_Dark.png",
-    "/Corelia_Academy_Logo_Dark.png",
-    "/Corelia_Academy_Logo_Dark.png",
-    "/Corelia_Academy_Logo_Dark.png",
-    "/Corelia_Academy_Logo_Dark.png",
-    "/Corelia_Academy_Logo_Dark.png",
-    "/Corelia_Academy_Logo_Dark.png",
+    coreliaAcademyMono.src,
+    coreliaAcademyMono.src,
+    coreliaAcademyMono.src,
+    coreliaAcademyMono.src,
+    coreliaAcademyMono.src,
+    coreliaAcademyMono.src,
+    coreliaAcademyMono.src,
+    coreliaAcademyMono.src,
+    coreliaAcademyMono.src,
 ];
 ---
 
