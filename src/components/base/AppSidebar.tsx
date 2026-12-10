@@ -181,11 +181,11 @@ export default function AppSidebar({
             <img
               src={
                 resolvedTheme === "dark"
-                  ? appPath("/logo/Corelia_Logo_White.svg")
-                  : appPath("/logo/corelia-full-logo-black.png")
+                  ? appPath("/logo/coreliaacademy-horizontal-onblack-mono.svg")
+                  : appPath("/logo/coreliaacademy-horizontal-onwhite-mono.svg")
               }
               alt="Corelia Academy"
-              width={108}
+              width={126}
               height={36}
               className="h-9 w-auto"
             />
