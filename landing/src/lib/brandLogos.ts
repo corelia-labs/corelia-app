@@ -1,4 +1,4 @@
-export type BrandId = "Corelia" | "CoreliaAcademy" | "CoreliaLab";
+export type BrandId = "Corelia" | "CoreliaAcademy" | "CoreliaLabs";
 export type Shape = "horizontal" | "full-horizontal" | "vertical";
 export type Variant = "primary" | "mono" | "simple";
 export type Background = "onwhite" | "onblack";
@@ -8,7 +8,7 @@ export type Format = "svg" | "png";
 export const BRANDS: readonly { id: BrandId; shapes: readonly Shape[] }[] = [
   { id: "Corelia", shapes: ["horizontal", "vertical"] },
   { id: "CoreliaAcademy", shapes: ["horizontal", "full-horizontal", "vertical"] },
-  { id: "CoreliaLab", shapes: ["horizontal", "full-horizontal", "vertical"] },
+  { id: "CoreliaLabs", shapes: ["horizontal", "full-horizontal", "vertical"] },
 ];
 export const VARIANTS: readonly Variant[] = ["primary", "mono", "simple"];
 export const BACKGROUNDS: readonly Background[] = ["onwhite", "onblack"];

@@ -28,7 +28,7 @@ describe("Brand Kit logos", () => {
     expect(BRANDS.map((brand) => [brand.id, brand.shapes.length])).toEqual([
       ["Corelia", 2],
       ["CoreliaAcademy", 3],
-      ["CoreliaLab", 3],
+      ["CoreliaLabs", 3],
     ]);
   });
 

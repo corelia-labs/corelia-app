@@ -344,7 +344,9 @@ body {
   overflow-x: hidden;
 }
 
-body.blog-detail-page {
+/* overflow-x: hidden biến body thành khung cuộn và làm hỏng position: sticky; các trang có thanh sticky dùng clip. */
+body.blog-detail-page,
+body.brand-page {
   overflow-x: clip;
 }
 
