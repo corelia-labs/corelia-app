@@ -1,0 +1,87 @@
+---
+import { getLangFromUrl } from "@/i18n/utils";
+import { useTranslations, type TranslationKey } from "@/i18n/translations";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const LINKS: { id: string; key: TranslationKey }[] = [
+    { id: "logo", key: "brand.nav.logo" },
+    { id: "colors", key: "brand.nav.colors" },
+    { id: "typography", key: "brand.nav.typography" },
+    { id: "clearspace", key: "brand.nav.clearspace" },
+    { id: "misuse", key: "brand.nav.misuse" },
+    { id: "usage", key: "brand.nav.usage" },
+];
+---
+
+<!-- Mục lục dính dưới header (header cao 56px = top-14); cuộn ngang khi màn hình hẹp -->
+<nav
+    class="sticky top-14 z-10 border-b border-border bg-background/90 backdrop-blur"
+    aria-label={t("brand.nav.label")}
+    data-brand-nav
+>
+    <div class="container mx-auto max-w-(--app-max-width) border-border md:border-x md:px-3 xl:px-0">
+        <ul class="flex gap-1 overflow-x-auto px-1 [scrollbar-width:none] md:px-4 [&::-webkit-scrollbar]:hidden">
+            {LINKS.map((l) => (
+                <li class="shrink-0">
+                    <a
+                        href={`#${l.id}`}
+                        data-brand-nav-link={l.id}
+                        class="flex min-h-11 items-center whitespace-nowrap border-b-2 border-transparent px-3 text-sm font-medium text-foreground-muted transition-colors hover:text-foreground aria-[current=true]:border-primary-a aria-[current=true]:text-foreground"
+                    >
+                        {t(l.key)}
+                    </a>
+                </li>
+            ))}
+        </ul>
+    </div>
+</nav>
+
+<script>
+    const nav = document.querySelector<HTMLElement>("[data-brand-nav]");
+    if (nav) {
+        const links = [...nav.querySelectorAll<HTMLAnchorElement>("[data-brand-nav-link]")];
+        const sections = links
+            .map((a) => document.getElementById(a.dataset.brandNavLink!))
+            .filter((el): el is HTMLElement => el !== null);
+
+        const list = nav.querySelector<HTMLElement>("ul");
+        let activeId = "";
+        const setActive = (id: string) => {
+            if (id === activeId) return;
+            activeId = id;
+            for (const a of links) {
+                const active = a.dataset.brandNavLink === id;
+                a.setAttribute("aria-current", active ? "true" : "false");
+                // Chỉ cuộn ngang danh sách để mục đang đọc luôn hiện, không đụng tới cuộn dọc của trang.
+                if (active && list && list.scrollWidth > list.clientWidth) {
+                    list.scrollTo({ left: a.offsetLeft - 16, behavior: "smooth" });
+                }
+            }
+        };
+
+        // Phần đang đọc = phần cuối cùng có mép trên đã đi qua vạch 1/3 màn hình.
+        const update = () => {
+            const line = window.innerHeight / 3;
+            let current = sections[0]?.id;
+            for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s.id;
+            if (current) setActive(current);
+        };
+
+        let ticking = false;
+        window.addEventListener(
+            "scroll",
+            () => {
+                if (ticking) return;
+                ticking = true;
+                requestAnimationFrame(() => {
+                    ticking = false;
+                    update();
+                });
+            },
+            { passive: true },
+        );
+        update();
+    }
+</script>

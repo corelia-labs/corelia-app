@@ -1,0 +1,255 @@
+---
+import { logoPath } from "@/lib/brandLogos";
+import { getLangFromUrl } from "@/i18n/utils";
+import { useTranslations, type TranslationKey } from "@/i18n/translations";
+import panelBusinesses from "@/assets/casestudy/Panel_businesses.jpg";
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+const CONTACT_EMAIL = "terran@corelia.academy";
+
+// Bốn sắc xanh lấy đúng từ file SVG logo; màu giao diện lấy từ token trong global.css.
+const LOGO_COLORS = [
+    { name: "Corelia Deep", hex: "#0035E5" },
+    { name: "Corelia Blue", hex: "#2C5EFF" },
+    { name: "Corelia Bright", hex: "#5484FF" },
+    { name: "Corelia Light", hex: "#7BA0FF" },
+];
+const UI_COLORS = [
+    { name: "Blue Ribbon", hex: "#357EFC" },
+    { name: "Midnight", hex: "#0A0913" },
+    { name: "Sand", hex: "#EAE6E3" },
+];
+
+const TYPEFACES: { name: string; role: TranslationKey; family: string; weights: string }[] = [
+    { name: "Akt", role: "brand.type.role.heading", family: "var(--font-heading)", weights: "Regular 400 · Medium 500" },
+    { name: "TT Norms Pro", role: "brand.type.role.body", family: "var(--font-body)", weights: "Normal 400 · Medium 500" },
+    { name: "PP Supply Sans", role: "brand.type.role.number", family: "var(--font-number)", weights: "Ultralight 100 · Regular 400" },
+];
+
+const horizontalLogo = logoPath("Corelia", "horizontal", "onwhite", "primary", "svg");
+const horizontalOnBlack = logoPath("Corelia", "horizontal", "onblack", "primary", "svg");
+const monoLogo = logoPath("Corelia", "horizontal", "onwhite", "mono", "svg");
+
+const MISUSE: { key: TranslationKey; stage: string; img: string; imgClass: string }[] = [
+    { key: "brand.misuse.stretch", stage: "bg-white", img: horizontalLogo, imgClass: "h-10 [transform:scale(1.45,0.6)]" },
+    { key: "brand.misuse.rotate", stage: "bg-white", img: horizontalLogo, imgClass: "h-10 -rotate-[18deg]" },
+    { key: "brand.misuse.recolor", stage: "bg-white", img: horizontalLogo, imgClass: "h-10 [filter:hue-rotate(150deg)_saturate(1.6)]" },
+    { key: "brand.misuse.effects", stage: "bg-white", img: horizontalLogo, imgClass: "h-10 [filter:drop-shadow(5px_5px_0_#ff4fa3)_drop-shadow(0_0_6px_#ffd400)]" },
+    { key: "brand.misuse.contrast", stage: "bg-[#8f8f8f]", img: monoLogo, imgClass: "h-10 opacity-60" },
+    { key: "brand.misuse.busy", stage: "bg-cover bg-center", img: horizontalOnBlack, imgClass: "h-10" },
+];
+
+const USAGE: { title: TranslationKey; body: TranslationKey }[] = [
+    { title: "brand.usage.ownership.title", body: "brand.usage.ownership.body" },
+    { title: "brand.usage.partners.title", body: "brand.usage.partners.body" },
+    { title: "brand.usage.endorse.title", body: "brand.usage.endorse.body" },
+    { title: "brand.usage.commercial.title", body: "brand.usage.commercial.body" },
+];
+
+const sectionClass = "scroll-mt-28 border-b border-border px-4 py-10 md:px-6 md:py-14";
+const headingClass = "font-heading text-3xl font-medium leading-[1.15] tracking-[-0.03em] text-foreground md:text-4xl";
+const leadClass = "mt-3 max-w-[70ch] text-sm leading-[1.6] text-foreground-muted md:text-base";
+const subheadingClass = "text-xs font-semibold uppercase tracking-[0.14em] text-foreground-muted";
+---
+
+<div
+    class="container mx-auto max-w-(--app-max-width) border-border md:border-x md:px-3 xl:px-0"
+    data-brand-guidelines
+    data-copied={t("brand.action.copied")}
+    data-failed={t("brand.action.failed")}
+>
+    <section id="colors" class={sectionClass} aria-labelledby="brand-colors-heading">
+        <h2 id="brand-colors-heading" class={headingClass} data-reveal="text-up">
+            {t("brand.colors.heading")}
+        </h2>
+        <p class={leadClass}>{t("brand.colors.lead")}</p>
+
+        {[
+            { label: t("brand.colors.logo"), colors: LOGO_COLORS, cols: "sm:grid-cols-2 lg:grid-cols-4" },
+            { label: t("brand.colors.ui"), colors: UI_COLORS, cols: "sm:grid-cols-3" },
+        ].map((group) => (
+            <div class="mt-8">
+                <h3 class={subheadingClass}>{group.label}</h3>
+                <ul class={`mt-3 grid grid-cols-2 gap-3 ${group.cols}`}>
+                    {group.colors.map((c) => (
+                        <li>
+                            <button
+                                type="button"
+                                data-copy-hex={c.hex}
+                                class="group flex w-full cursor-pointer flex-col overflow-hidden rounded-xl border border-border bg-background text-left transition-colors hover:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-a"
+                                aria-label={`${t("brand.colors.copyHint")} ${c.name} ${c.hex}`}
+                            >
+                                <span
+                                    class="block h-24 w-full border-b border-border md:h-28"
+                                    style={`background:${c.hex}`}
+                                />
+                                <span class="flex items-center justify-between gap-2 px-3 py-3">
+                                    <span class="min-w-0">
+                                        <span class="block text-sm font-medium leading-tight text-foreground">{c.name}</span>
+                                        <span class="block font-mono text-xs text-foreground-muted" data-hex-label>{c.hex}</span>
+                                    </span>
+                                    <span class="hidden shrink-0 text-xs text-primary-a opacity-0 md:inline transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true">
+                                        {t("brand.colors.copyHint")}
+                                    </span>
+                                </span>
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            </div>
+        ))}
+        <p class="sr-only" role="status" aria-live="polite" data-copy-status></p>
+    </section>
+
+    <section id="typography" class={sectionClass} aria-labelledby="brand-type-heading">
+        <h2 id="brand-type-heading" class={headingClass} data-reveal="text-up">
+            {t("brand.type.heading")}
+        </h2>
+        <p class={leadClass}>{t("brand.type.lead")}</p>
+
+        <ul class="mt-8 grid gap-3 md:grid-cols-3">
+            {TYPEFACES.map((f) => (
+                <li class="flex flex-col rounded-xl border border-border p-5">
+                    <span class={subheadingClass}>{t(f.role)}</span>
+                    <span
+                        class="mt-4 text-6xl leading-none text-foreground"
+                        style={`font-family:${f.family}`}
+                        aria-hidden="true"
+                    >
+                        Aa
+                    </span>
+                    <span class="mt-4 text-xl text-foreground" style={`font-family:${f.family}`}>
+                        {f.name}
+                    </span>
+                    <span class="mt-1 text-xs text-foreground-muted">{f.weights}</span>
+                    <span
+                        class="mt-4 border-t border-border pt-4 text-base leading-snug text-foreground-muted"
+                        style={`font-family:${f.family}`}
+                    >
+                        {t("brand.type.sample")}
+                    </span>
+                </li>
+            ))}
+        </ul>
+    </section>
+
+    <section id="clearspace" class={sectionClass} aria-labelledby="brand-clear-heading">
+        <h2 id="brand-clear-heading" class={headingClass} data-reveal="text-up">
+            {t("brand.clear.heading")}
+        </h2>
+        <p class={leadClass}>{t("brand.clear.lead")}</p>
+
+        <div class="mt-8 grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center">
+            <!-- Sơ đồ: vùng nét đứt bao quanh logo, mỗi cạnh cách đúng x = nửa chiều cao logo -->
+            <div class="flex items-center justify-center overflow-hidden rounded-xl border border-border bg-white px-4 py-10 [--x:28px] sm:[--x:40px]">
+                <div class="relative border border-dashed border-[#2C5EFF] p-(--x)">
+                    {[
+                        "left-0 top-1/2 -translate-y-1/2 w-(--x) text-center",
+                        "right-0 top-1/2 -translate-y-1/2 w-(--x) text-center",
+                        "top-0 left-1/2 -translate-x-1/2 h-(--x) flex items-center",
+                        "bottom-0 left-1/2 -translate-x-1/2 h-(--x) flex items-center",
+                    ].map((pos) => (
+                        <span class={`absolute font-mono text-xs italic text-[#2C5EFF] ${pos}`} aria-hidden="true">x</span>
+                    ))}
+                    <div class="outline outline-dashed outline-[#2C5EFF]/40">
+                        <img src={horizontalLogo} alt="Corelia" class="block h-(--clear-h) w-auto [--clear-h:calc(var(--x)*2)]" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-xl border border-border p-5">
+                <h3 class={subheadingClass}>{t("brand.clear.minHeading")}</h3>
+                <ul class="mt-4 space-y-3 text-sm leading-[1.6] text-foreground md:text-base">
+                    <li>{t("brand.clear.minHorizontal")}</li>
+                    <li>{t("brand.clear.minVertical")}</li>
+                </ul>
+                <p class="mt-4 border-t border-border pt-4 text-sm leading-[1.6] text-foreground-muted">
+                    {t("brand.clear.minSmall")}
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="misuse" class={sectionClass} aria-labelledby="brand-misuse-heading">
+        <h2 id="brand-misuse-heading" class={headingClass} data-reveal="text-up">
+            {t("brand.misuse.heading")}
+        </h2>
+        <p class={leadClass}>{t("brand.misuse.lead")}</p>
+
+        <ul class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {MISUSE.map((m) => (
+                <li class="overflow-hidden rounded-xl border border-border">
+                    <div
+                        class={`relative flex h-40 items-center justify-center overflow-hidden ${m.stage}`}
+                        style={m.key === "brand.misuse.busy" ? `background-image:url(${panelBusinesses.src})` : undefined}
+                    >
+                        <img src={m.img} alt="" aria-hidden="true" class={`max-w-[80%] ${m.imgClass}`} />
+                        <span
+                            class="absolute right-2 top-2 flex size-7 items-center justify-center rounded-full bg-destructive text-sm font-semibold text-white"
+                            aria-hidden="true"
+                        >
+                            ✕
+                        </span>
+                    </div>
+                    <p class="border-t border-border px-4 py-3 text-sm leading-[1.5] text-foreground">
+                        {t(m.key)}
+                    </p>
+                </li>
+            ))}
+        </ul>
+    </section>
+
+    <section id="usage" class={sectionClass} aria-labelledby="brand-usage-heading">
+        <h2 id="brand-usage-heading" class={headingClass} data-reveal="text-up">
+            {t("brand.usage.heading")}
+        </h2>
+        <p class={leadClass}>{t("brand.note")}</p>
+
+        <dl class="mt-8 grid gap-3 md:grid-cols-2">
+            {USAGE.map((u) => (
+                <div class="rounded-xl border border-border p-5">
+                    <dt class="text-base font-medium text-foreground">{t(u.title)}</dt>
+                    <dd class="mt-2 text-sm leading-[1.6] text-foreground-muted">{t(u.body)}</dd>
+                </div>
+            ))}
+        </dl>
+
+        <p class="mt-6 text-sm leading-[1.6] text-foreground-muted md:text-base">
+            {t("brand.usage.contact")}{" "}
+            <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                class="font-medium text-primary-a underline-offset-4 hover:underline"
+            >{CONTACT_EMAIL}</a>.
+        </p>
+    </section>
+</div>
+
+<script>
+    const root = document.querySelector<HTMLElement>("[data-brand-guidelines]");
+    if (root) {
+        const status = root.querySelector<HTMLElement>("[data-copy-status]");
+        const copiedText = root.dataset.copied ?? "Copied";
+        const failedText = root.dataset.failed ?? "Something went wrong";
+        root.querySelectorAll<HTMLButtonElement>("[data-copy-hex]").forEach((btn) => {
+            const label = btn.querySelector<HTMLElement>("[data-hex-label]");
+            const hex = btn.dataset.copyHex!;
+            let timer: number | undefined;
+            btn.addEventListener("click", async () => {
+                let message = `${copiedText} ${hex}`;
+                try {
+                    await navigator.clipboard.writeText(hex);
+                } catch {
+                    message = failedText;
+                }
+                if (label) label.textContent = message;
+                if (status) status.textContent = message;
+                window.clearTimeout(timer);
+                timer = window.setTimeout(() => {
+                    if (label) label.textContent = hex;
+                }, 1500);
+            });
+        });
+    }
+</script>
