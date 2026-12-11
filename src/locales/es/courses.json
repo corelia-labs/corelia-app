@@ -215,6 +215,8 @@
         "title": "Ofrecido por",
         "websiteLabel": "Visitar sitio web"
       },
+      "mainInstructorTag": "Instructor principal",
+      "instructorCourseCount": "{{count}} cursos",
       "previewCourse": "Vista previa del curso",
       "stats": {
         "duration": "Duración total",

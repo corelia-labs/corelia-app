@@ -214,6 +214,8 @@
         "title": "Provided by",
         "websiteLabel": "Visit website"
       },
+      "mainInstructorTag": "Lead instructor",
+      "instructorCourseCount": "{{count}} courses",
       "previewCourse": "Preview course",
       "stats": {
         "duration": "Total duration",

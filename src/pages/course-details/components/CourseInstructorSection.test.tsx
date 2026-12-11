@@ -124,6 +124,6 @@ it("clamps instructor bio to 4 lines without rendering an inline toggle button",
   const bioWrapper = container.querySelector<HTMLElement>('[data-slot="instructor-bio"]')!;
   expect(bioWrapper.className).toContain("line-clamp-4");
   expect(bioWrapper.className).toContain("overflow-hidden");
-  expect(bioWrapper.firstElementChild?.className).toContain("leading-relaxed");
+  expect(bioWrapper.firstElementChild?.className).toContain("leading-[1.4]");
   expect(container.querySelector("button")).toBeNull();
 });

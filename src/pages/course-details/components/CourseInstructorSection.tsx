@@ -1,9 +1,10 @@
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { getPublicProfileById } from "@/lib/profile";
 import { parseCourseInstructors } from "@/features/learning/courseInstructors";
 import type { CourseInstructorRef } from "@/features/learning/types";
-import { GithubLogo } from "@phosphor-icons/react";
+import { Briefcase, Cards, GithubLogo } from "@phosphor-icons/react";
 import {
   Globe,
   Linkedin,
@@ -24,6 +25,8 @@ interface CourseInstructorSectionProps {
   profile?: PublicProfile | null;
   instructors?: CourseInstructorRef[];
   coInstructors?: CourseCoInstructorSnapshot[];
+  /** Published courses of the main instructor, shown as a stat on the card. */
+  courseCount?: number;
 }
 
 function initials(name: string | null): string {
@@ -78,36 +81,61 @@ function InstructorCard({
   avatarSeed,
   avatarConfig,
   name,
+  titleLabel,
   meta,
   bio,
   socialLinks,
   profileLink,
+  courseCountLabel,
+  tagLabel,
 }: {
   userId: string;
   avatarUrl?: string | null;
   avatarSeed?: string | null;
   avatarConfig?: import("../../../../shared/avatarConfig").AvatarConfig | null;
   name: string;
+  titleLabel: string;
   meta?: string;
   bio?: string;
   socialLinks?: InstructorSocialLink[];
   profileLink?: string;
+  courseCountLabel?: string;
+  tagLabel?: string;
 }) {
-  return (
-    <div className="rounded-2xl border border-border-subtle bg-surface-base shadow-card p-4">
-      <div className="flex items-start gap-3">
-        <UserAvatar
-          userId={userId}
-          avatarUrl={avatarUrl}
-          avatarSeed={avatarSeed}
-          avatarConfig={avatarConfig}
-          alt={name}
-          fallback={initials(name)}
-          className="mt-0.5 size-12 shrink-0 rounded-full border border-border-subtle"
-        />
+  const statRows = [
+    meta ? { key: "meta", icon: <Briefcase className="size-4 shrink-0 text-foreground-subtle" aria-hidden weight="duotone" />, text: meta } : null,
+    courseCountLabel ? { key: "courses", icon: <Cards className="size-4 shrink-0 text-foreground-subtle" aria-hidden weight="duotone" />, text: courseCountLabel } : null,
+  ].filter((row): row is NonNullable<typeof row> => row !== null);
 
-        <div className="min-w-0 flex-1">
-          <div className="text-sm font-semibold text-foreground">
+  return (
+    <div className="relative flex flex-col gap-6 rounded-2xl bg-sidebar px-4 py-6 sm:flex-row sm:items-center sm:gap-8 sm:px-8">
+      {tagLabel ? (
+        <Badge size="xsmall" color="primary" className="absolute right-3 top-3 z-10">
+          {tagLabel}
+        </Badge>
+      ) : null}
+      <div className="h-60 w-full shrink-0 overflow-hidden bg-surface-overlay sm:w-[200px]">
+        {avatarUrl ? (
+          <img src={avatarUrl} alt={name} loading="lazy" decoding="async" className="size-full object-cover" />
+        ) : (
+          <UserAvatar
+            userId={userId}
+            avatarUrl={avatarUrl}
+            avatarSeed={avatarSeed}
+            avatarConfig={avatarConfig}
+            alt={name}
+            fallback={initials(name)}
+            className="size-full rounded-none"
+            imageClassName="rounded-none"
+            fallbackClassName="rounded-none"
+          />
+        )}
+      </div>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <h3 className="font-display text-heading-medium text-foreground sm:pr-28">
+            {titleLabel}{" "}
             {profileLink ? (
               <Link to={profileLink} className="hover:underline">
                 {name}
@@ -115,20 +143,27 @@ function InstructorCard({
             ) : (
               name
             )}
-          </div>
-          {meta ? (
-            <div className="mt-0.5 text-sm text-foreground-muted">{meta}</div>
+          </h3>
+
+          {bio ? (
+            <div data-slot="instructor-bio" className="line-clamp-4 overflow-hidden">
+              <Markdown
+                content={bio}
+                variant="bio"
+                className="text-body-medium leading-[1.4] text-foreground dark:text-[var(--neutral-200)]"
+              />
+            </div>
           ) : null}
 
           {socialLinks && socialLinks.length > 0 ? (
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-1 flex flex-wrap gap-2">
               {socialLinks.map((link, idx) => (
                 <a
                   key={idx}
                   href={link.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-surface-raised px-3 py-1 text-xs font-medium text-foreground-muted transition-colors hover:border-border hover:text-foreground"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-surface-base px-3 py-1 text-xs font-medium text-foreground-muted transition-colors hover:border-border hover:text-foreground"
                 >
                   <SocialIcon platform={link.platform} />
                   {getSocialLabel(link)}
@@ -137,22 +172,21 @@ function InstructorCard({
             </div>
           ) : null}
         </div>
-      </div>
 
-      {bio ? (
-        <div className="mt-3 border-t border-border-subtle pt-3">
-          <div
-            data-slot="instructor-bio"
-            className="line-clamp-4 overflow-hidden"
-          >
-            <Markdown
-              content={bio}
-              variant="bio"
-              className="text-body-medium leading-relaxed text-foreground/90"
-            />
-          </div>
-        </div>
-      ) : null}
+        {statRows.length > 0 ? (
+          <ul className="flex flex-col">
+            {statRows.map((row) => (
+              <li
+                key={row.key}
+                className="flex items-center gap-2.5 px-3 py-2 text-body-medium leading-[1.4] text-foreground last:h-10 not-last:border-b not-last:border-stroke-divider dark:text-[var(--neutral-200)]"
+              >
+                {row.icon}
+                <span className="min-w-0 flex-1">{row.text}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
     </div>
   );
 }
@@ -161,9 +195,12 @@ export function CourseInstructorSection({
   profile,
   coInstructors,
   instructors,
+  courseCount,
 }: CourseInstructorSectionProps) {
   const { t } = useTranslation("courses");
-  const translate = (key: string) => String(t(key as never));
+  const translate = (key: string, options?: Record<string, unknown>) =>
+    String(t(key as never, options as never));
+  const titleLabel = translate("detail.courseDetail.instructorLabel");
 
   const storedAttribution = instructors === undefined ? null : parseCourseInstructors(instructors);
   // Existing co-instructor visibility controls remain authoritative. Newly
@@ -195,18 +232,20 @@ export function CourseInstructorSection({
   );
   if (attribution !== null) {
     if (attribution.length === 0) return null;
-    return <section className="mt-6 rounded-2xl border border-border-subtle bg-surface-base p-4 sm:p-6">
-      <h2 className="text-heading-small font-display">{translate("detail.courseDetail.instructor.titlePlural")}</h2>
+    return <section className="flex flex-col gap-6">
       {attributionQuery.isPending ? <p role="status">{translate("learning.loading")}</p> : null}
       {attributionQuery.isError ? <div role="alert"><p>{translate("learning.loadError")}</p><Button type="button" variant="cta" hierarchy="secondary" onClick={() => void attributionQuery.refetch()}>{translate("learning.retry")}</Button></div> : null}
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">{attribution.map((item, index) => {
+      {attribution.map((item, index) => {
         const person = attributionQuery.data?.[index];
         if (!person) return null;
+        const name = person.full_name?.trim() || translate("detail.courseDetail.instructor.fallbackName");
         return <InstructorCard key={item.profile_id} userId={person.id} avatarUrl={person.avatar_url} avatarSeed={person.avatar_seed} avatarConfig={person.avatar_config}
-          name={person.full_name?.trim() || translate("detail.courseDetail.instructor.fallbackName")}
+          name={name} titleLabel={titleLabel}
           meta={item.role_label} bio={person.instructor_bio?.trim() || person.bio?.trim()}
+          courseCountLabel={courseCount && person.id === profile?.id ? translate("detail.courseDetail.instructorCourseCount", { count: courseCount }) : undefined}
+          tagLabel={person.id === profile?.id ? translate("detail.courseDetail.mainInstructorTag") : undefined}
           profileLink={person.role === "instructor" ? `/instructors/${person.id}` : person.username ? `/${encodeURIComponent(person.username)}` : undefined} />;
-      })}</div>
+      })}
     </section>;
   }
   if (!profile) return null;
@@ -231,56 +270,51 @@ export function CourseInstructorSection({
   const visibleCoInstructors = (coInstructors ?? []).filter(
     (p) => p.show_on_course_page !== false,
   );
-  const hasCoInstructors = visibleCoInstructors.length > 0;
-  const title = hasCoInstructors
-    ? translate("detail.courseDetail.instructor.titlePlural")
-    : translate("detail.courseDetail.instructor.title");
-
   return (
-    <section className="mt-6 rounded-2xl border border-border-subtle bg-surface-base shadow-card p-4 sm:p-6">
-      <h2 className="text-heading-small font-display text-foreground">{title}</h2>
+    <section className="flex flex-col gap-6">
+      <InstructorCard
+        userId={profile.id}
+        avatarUrl={profile.avatar_url}
+        avatarSeed={profile.avatar_seed} avatarConfig={profile.avatar_config}
+        name={mainName}
+        titleLabel={titleLabel}
+        meta={mainMeta}
+        bio={mainBio}
+        socialLinks={mainSocialLinks}
+        profileLink={`/instructors/${profile.id}`}
+        tagLabel={translate("detail.courseDetail.mainInstructorTag")}
+        courseCountLabel={
+          courseCount ? translate("detail.courseDetail.instructorCourseCount", { count: courseCount }) : undefined
+        }
+      />
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <InstructorCard
-          userId={profile.id}
-          avatarUrl={profile.avatar_url}
-          avatarSeed={profile.avatar_seed} avatarConfig={profile.avatar_config}
-          name={mainName}
-          meta={mainMeta}
-          bio={mainBio}
-          socialLinks={mainSocialLinks}
-          profileLink={`/instructors/${profile.id}`}
-        />
+      {visibleCoInstructors.map((p) => {
+        const currentProfile = currentCoInstructorProfiles.get(p.id);
+        const label =
+          currentProfile?.full_name?.trim() ||
+          (p.name ?? "").trim() ||
+          translate("detail.courseDetail.coInstructors.fallbackName");
+        const meta = [p.headline, p.organization].filter(Boolean).join(" • ");
+        const coSocialLinks: InstructorSocialLink[] = p.website?.trim()
+          ? [{ platform: "website", url: p.website }]
+          : [];
 
-        {hasCoInstructors
-          ? visibleCoInstructors.map((p) => {
-              const currentProfile = currentCoInstructorProfiles.get(p.id);
-              const label =
-                currentProfile?.full_name?.trim() ||
-                (p.name ?? "").trim() ||
-                translate("detail.courseDetail.coInstructors.fallbackName");
-              const meta = [p.headline, p.organization].filter(Boolean).join(" • ");
-              const coSocialLinks: InstructorSocialLink[] = p.website?.trim()
-                ? [{ platform: "website", url: p.website }]
-                : [];
-
-              return (
-                <InstructorCard
-                  key={p.id}
-                  userId={p.id}
-                  avatarUrl={currentProfile?.avatar_url ?? p.avatar_url}
-                  avatarSeed={currentProfile?.avatar_seed ?? p.avatar_seed}
-                  avatarConfig={currentProfile?.avatar_config ?? p.avatar_config}
-                  name={label}
-                  meta={meta}
-                  bio={p.bio?.trim()}
-                  socialLinks={coSocialLinks}
-                  profileLink={`/instructors/${p.id}`}
-                />
-              );
-            })
-          : null}
-      </div>
+        return (
+          <InstructorCard
+            key={p.id}
+            userId={p.id}
+            avatarUrl={currentProfile?.avatar_url ?? p.avatar_url}
+            avatarSeed={currentProfile?.avatar_seed ?? p.avatar_seed}
+            avatarConfig={currentProfile?.avatar_config ?? p.avatar_config}
+            name={label}
+            titleLabel={titleLabel}
+            meta={meta}
+            bio={p.bio?.trim()}
+            socialLinks={coSocialLinks}
+            profileLink={`/instructors/${p.id}`}
+          />
+        );
+      })}
     </section>
   );
 }

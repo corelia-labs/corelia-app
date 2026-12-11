@@ -213,6 +213,8 @@
         "title": "提供方",
         "websiteLabel": "访问网站"
       },
+      "mainInstructorTag": "主讲师",
+      "instructorCourseCount": "{{count}} 门课程",
       "previewCourse": "预览课程",
       "stats": {
         "duration": "总时长",

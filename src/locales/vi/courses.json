@@ -214,6 +214,8 @@
         "title": "Đối tác",
         "websiteLabel": "Xem website"
       },
+      "mainInstructorTag": "Giảng viên chính",
+      "instructorCourseCount": "{{count}} khoá học",
       "previewCourse": "Xem trước khoá học",
       "stats": {
         "duration": "Tổng thời lượng",
