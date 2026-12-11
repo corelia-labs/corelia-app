@@ -4,12 +4,12 @@ import { useTranslation } from "react-i18next";
 import { coursesCatalogQueryOptions } from "@/features/courses/courseQueries";
 import type { Course } from "@/types/courses";
 import { pickSimilarCourses } from "../utils/similarCourses";
-import { CourseCourseGrid } from "./CourseCourseGrid";
+import { CourseCourseGrid, CourseCourseGridSkeleton } from "./CourseCourseGrid";
 
 export function CourseSimilarCourses({ course }: { course: Course }) {
   const { t, i18n } = useTranslation("courses");
   const catalogOptions = coursesCatalogQueryOptions(i18n.language);
-  const { data } = useQuery({
+  const { data, isPending } = useQuery({
     ...catalogOptions,
     // The detail page should not show the global loader for a secondary tab.
     meta: { scope: "public", showInGlobalLoading: false },
@@ -18,6 +18,8 @@ export function CourseSimilarCourses({ course }: { course: Course }) {
     () => pickSimilarCourses(course, data ?? []),
     [course, data],
   );
+
+  if (isPending) return <CourseCourseGridSkeleton />;
 
   if (similar.length === 0) {
     return (

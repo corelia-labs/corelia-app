@@ -73,9 +73,7 @@ export function CourseAccessPanel({
         )}
         {loading && !isPublicEmptyCurriculum ? (
           <div className={skeletonRevealClass()} role="status" aria-busy="true" aria-label={translate("detail.loadingCourse")}>
-            <Skeleton className="mb-4 h-4 w-full" />
-            <Skeleton className="mb-4 h-14 w-full rounded-md" />
-            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-8 w-full rounded-md" />
           </div>
         ) : isPublicEmptyCurriculum ? (
           <p className="text-sm leading-relaxed text-foreground-muted">{translate("detail.accessPanel.contentComingSoon")}</p>
