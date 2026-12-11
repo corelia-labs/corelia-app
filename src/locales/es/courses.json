@@ -226,7 +226,10 @@
         "contentFallbackNotice": "El contenido de este curso se muestra en {{content}} (según la configuración de idioma del curso)."
       },
       "languagePanel": {
-        "title": "Idioma y subtítulos"
+        "title": "Más información",
+        "supportedLanguages": "Idiomas disponibles",
+        "instructor": "Instructor del curso",
+        "lastUpdated": "Última actualización"
       },
       "completion": {
         "hasFinalAssignment": "Tiene un trabajo final para revisión",
@@ -288,6 +291,7 @@
     },
     "accessPanel": {
       "ready": "Listo para aprender",
+      "aboutCourse": "Sobre este curso",
       "enterToLearn": "Abre la página de aprendizaje para ver vídeos, guardar tu progreso y seguir tu camino hacia la finalización.",
       "currentProgress": "Progreso actual",
       "nextLessonLabel": "Siguiente lección: {{title}}",
@@ -295,7 +299,7 @@
       "contentComingSoon": "El contenido del curso se actualizará en el futuro.",
       "freeEnrollCopy": "Inscríbete gratis para empezar a aprender y sincronizar tu progreso entre dispositivos.",
       "processing": "Procesando...",
-      "enrollAndEnter": "Inscribirme y empezar"
+      "enrollAndEnter": "Unirme al curso"
     },
     "loadingCourse": "Cargando detalles del curso...",
     "notFound": "Curso no encontrado.",

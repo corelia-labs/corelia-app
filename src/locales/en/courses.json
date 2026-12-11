@@ -225,7 +225,10 @@
         "contentFallbackNotice": "This course content is displayed in {{content}} (based on the course language configuration)."
       },
       "languagePanel": {
-        "title": "Language & subtitles"
+        "title": "More information",
+        "supportedLanguages": "Supported languages",
+        "instructor": "Course instructor",
+        "lastUpdated": "Last updated"
       },
       "completion": {
         "hasFinalAssignment": "Has a final assignment for review",
@@ -279,6 +282,7 @@
     },
     "accessPanel": {
       "ready": "Ready to learn",
+      "aboutCourse": "About this course",
       "enterToLearn": "Open the learning page to watch videos, save progress, and track your completion journey.",
       "currentProgress": "Current progress",
       "nextLessonLabel": "Next lesson: {{title}}",
@@ -286,7 +290,7 @@
       "contentComingSoon": "Course content will be updated in the future.",
       "freeEnrollCopy": "Enroll for free to start learning and sync progress across devices.",
       "processing": "Processing...",
-      "enrollAndEnter": "Enroll and start"
+      "enrollAndEnter": "Join course"
     },
     "loadingCourse": "Loading course details...",
     "notFound": "Course not found.",

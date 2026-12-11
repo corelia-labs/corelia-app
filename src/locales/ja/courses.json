@@ -224,7 +224,10 @@
         "contentFallbackNotice": "このコースの内容は{{content}}で表示されます（コースの言語設定に基づく）。"
       },
       "languagePanel": {
-        "title": "言語と字幕"
+        "title": "その他の情報",
+        "supportedLanguages": "対応言語",
+        "instructor": "コース講師",
+        "lastUpdated": "最終更新"
       },
       "completion": {
         "hasFinalAssignment": "レビュー対象の最終課題があります",
@@ -270,6 +273,7 @@
     },
     "accessPanel": {
       "ready": "学習の準備ができました",
+      "aboutCourse": "このコースについて",
       "enterToLearn": "学習ページを開いて、動画の視聴、進捗の保存、修了までの道のりの確認ができます。",
       "currentProgress": "現在の進捗",
       "nextLessonLabel": "次のレッスン：{{title}}",
@@ -277,7 +281,7 @@
       "contentComingSoon": "コースの内容は今後更新されます。",
       "freeEnrollCopy": "無料で受講登録して学習を始め、デバイス間で進捗を同期しましょう。",
       "processing": "処理中...",
-      "enrollAndEnter": "受講登録して開始"
+      "enrollAndEnter": "コースに参加"
     },
     "loadingCourse": "コースの詳細を読み込み中...",
     "notFound": "コースが見つかりません。",

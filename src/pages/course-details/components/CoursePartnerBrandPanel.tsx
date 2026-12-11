@@ -2,7 +2,8 @@ import { Globe } from "lucide-react";
 import { optimizedImageSrcSet, optimizedImageUrl } from "@/lib/imageUrl";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
-import { Card, CardContent } from "@/components/ui/card";
+import { Handshake } from "@phosphor-icons/react";
+import { SectionHeader } from "@/components/SectionHeader";
 import type { Course, CoursePartner, SupportedCourseLocale } from "@/types/courses";
 import { normalizeCourseLocale } from "@/lib/courses";
 
@@ -57,13 +58,18 @@ export function CoursePartnerBrandPanel({
   if (visible.length === 0) return null;
 
   return (
-    <Card>
-      <CardContent className="p-4">
-        <h3 className="text-heading-small font-display text-foreground">
-          {translate("detail.courseDetail.partnerBrand.title")}
-        </h3>
+    <section
+      aria-labelledby="course-partner-title"
+      className="flex flex-col gap-2.5 rounded-2xl border border-border px-4 pb-4 pt-3"
+    >
+      <SectionHeader
+        className="gap-2"
+        titleId="course-partner-title"
+        icon={<Handshake className="size-5 shrink-0 text-foreground-muted" weight="duotone" aria-hidden />}
+        title={translate("detail.courseDetail.partnerBrand.title")}
+      />
 
-        <div className="mt-3 space-y-3">
+      <div className="flex flex-col gap-3">
           {visible.map((p) => {
             const website = isValidHttpUrl(p.website) ? String(p.website) : null;
             const hasDescription = Boolean(p.description && p.description.trim());
@@ -72,7 +78,7 @@ export function CoursePartnerBrandPanel({
             return (
               <div
                 key={p.id}
-                className="flex items-start gap-3 rounded-2xl border border-border-subtle bg-surface-base shadow-card p-3"
+                className="flex items-start gap-3 rounded-xl border border-border-subtle p-3"
               >
                 <div className="shrink-0">
                   {logoSrc ? (
@@ -128,8 +134,7 @@ export function CoursePartnerBrandPanel({
             );
           })}
         </div>
-      </CardContent>
-    </Card>
+    </section>
   );
 }
 

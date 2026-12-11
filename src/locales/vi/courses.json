@@ -225,7 +225,10 @@
         "contentFallbackNotice": "Nội dung khoá học đang hiển thị theo {{content}} (tuỳ theo cấu hình ngôn ngữ của khoá)."
       },
       "languagePanel": {
-        "title": "Ngôn ngữ & phụ đề"
+        "title": "Thông tin khác",
+        "supportedLanguages": "Ngôn ngữ hỗ trợ",
+        "instructor": "Giảng viên khoá học",
+        "lastUpdated": "Lần cuối cập nhật"
       },
       "completion": {
         "hasFinalAssignment": "Có bài cuối khoá cần duyệt",
@@ -279,6 +282,7 @@
     },
     "accessPanel": {
       "ready": "Sẵn sàng vào học",
+      "aboutCourse": "Về khoá học",
       "enterToLearn": "Vào trang học để xem video, lưu tiến độ và theo dõi hành trình hoàn thành.",
       "currentProgress": "Tiến độ hiện tại",
       "nextLessonLabel": "Bài tiếp theo: {{title}}",
@@ -286,7 +290,7 @@
       "contentComingSoon": "Nội dung sẽ được cập nhật trong tương lai.",
       "freeEnrollCopy": "Ghi danh miễn phí để bắt đầu học và lưu tiến độ trên mọi thiết bị.",
       "processing": "Đang xử lý...",
-      "enrollAndEnter": "Ghi danh và vào học"
+      "enrollAndEnter": "Tham gia khoá học"
     },
     "loadingCourse": "Đang tải thông tin khoá học...",
     "notFound": "Không tìm thấy khoá học.",

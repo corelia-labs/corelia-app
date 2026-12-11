@@ -1,18 +1,37 @@
+import type { ReactNode } from "react";
+import { ArrowUpRight, ListChecks } from "@phosphor-icons/react";
+import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
-import {
-  getCoursePrimaryLocale,
-  getCourseSupportedLocales,
-  normalizeCourseLocale,
-} from "@/lib/courses";
+import { SectionHeader } from "@/components/SectionHeader";
+import { UserAvatar } from "@/components/UserAvatar";
+import { getCourseSupportedLocales } from "@/lib/courses";
 import type { Course, CourseLesson } from "@/types/courses";
-import { CourseBadge } from "@/components/courses/CourseBadge";
 import type { ContentLocale } from "@/lib/locales";
+import type { AvatarConfig } from "../../../../shared/avatarConfig";
+import i18n from "@/i18n";
+
+function InfoRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2.5 [overflow-wrap:anywhere]">
+      <dt className="text-label-medium leading-[1.4] text-foreground-subtle">{label}</dt>
+      <dd className="text-body-medium leading-[1.4] text-foreground">{children}</dd>
+    </div>
+  );
+}
 
 export function CourseLanguagePanel({
   course,
+  instructor,
 }: {
   course: Course;
   lessons: CourseLesson[];
+  instructor?: {
+    id: string;
+    full_name: string | null;
+    avatar_url?: string | null;
+    avatar_seed?: string | null;
+    avatar_config?: AvatarConfig | null;
+  } | null;
 }) {
   const { t } = useTranslation(["courses", "common"]);
   const translate = (key: string, options?: Record<string, unknown>) =>
@@ -21,42 +40,59 @@ export function CourseLanguagePanel({
     String(t(`common:${key}` as never, options as never));
 
   const supportedLocales = getCourseSupportedLocales(course);
-  const primaryContentLocale = getCoursePrimaryLocale(course);
-  const defaultVideoLocale = normalizeCourseLocale(
-    course.i18n?.default_video_primary_locale ?? primaryContentLocale,
-  );
 
   const localeLabel = (loc: ContentLocale) => translateCommon(`language.${loc}`);
 
+  const updatedAt = course.updated_at ? new Date(course.updated_at) : null;
+  const lastUpdatedLabel =
+    updatedAt && !Number.isNaN(updatedAt.getTime())
+      ? i18n.language.startsWith("vi")
+        ? `Tháng ${updatedAt.getMonth() + 1}, ${updatedAt.getFullYear()}`
+        : updatedAt.toLocaleDateString(i18n.language, { month: "long", year: "numeric" })
+      : null;
+
   return (
-    <section>
-      <h3 className="text-xs font-semibold uppercase tracking-widest text-foreground-muted">
-        {translate("detail.courseDetail.languagePanel.title")}
-      </h3>
+    <section
+      aria-labelledby="course-info-title"
+      className="flex flex-col gap-2.5 rounded-2xl border border-border px-4 pb-4 pt-3"
+    >
+      <SectionHeader
+        className="gap-2"
+        titleId="course-info-title"
+        icon={<ListChecks className="size-5 shrink-0 text-foreground-muted" weight="duotone" aria-hidden />}
+        title={translate("detail.courseDetail.languagePanel.title")}
+      />
 
-      <div className="mt-3 space-y-3 rounded-2xl border border-border-subtle bg-surface-base px-4 py-3 shadow-card">
-        <dl className="grid grid-cols-1 gap-3 text-sm">
-          <div className="flex items-start justify-between gap-3">
-            <dt className="text-foreground-muted">
-              {translate("detail.courseDetail.stats.videoLanguage")}
-            </dt>
-            <dd className="font-medium text-foreground">
-              {localeLabel(defaultVideoLocale)}
-            </dd>
-          </div>
-        </dl>
-
-        <div className="flex flex-wrap items-center gap-2 text-xs text-foreground-muted">
-          <span className="mr-1">
-            {translate("detail.courseDetail.language.supportedLabel")}
-          </span>
-          {supportedLocales.map((loc) => (
-            <CourseBadge key={loc} variant="outline">
-              {localeLabel(loc)}
-            </CourseBadge>
-          ))}
-        </div>
-      </div>
+      <dl className="flex flex-col gap-6">
+        <InfoRow label={translate("detail.courseDetail.languagePanel.supportedLanguages")}>
+          {supportedLocales.map(localeLabel).join(", ")}
+        </InfoRow>
+        {instructor?.full_name ? (
+          <InfoRow label={translate("detail.courseDetail.languagePanel.instructor")}>
+            <Link
+              to={`/instructors/${instructor.id}`}
+              className="flex items-center gap-2 hover:underline"
+            >
+              <UserAvatar
+                userId={instructor.id}
+                avatarUrl={instructor.avatar_url}
+                avatarSeed={instructor.avatar_seed}
+                avatarConfig={instructor.avatar_config}
+                alt={instructor.full_name}
+                fallback={instructor.full_name.charAt(0)}
+                size="Small"
+              />
+              <span className="min-w-0 flex-1 truncate">{instructor.full_name}</span>
+              <ArrowUpRight className="size-3 shrink-0 text-foreground-muted" aria-hidden />
+            </Link>
+          </InfoRow>
+        ) : null}
+        {lastUpdatedLabel ? (
+          <InfoRow label={translate("detail.courseDetail.languagePanel.lastUpdated")}>
+            {lastUpdatedLabel}
+          </InfoRow>
+        ) : null}
+      </dl>
     </section>
   );
 }

@@ -224,7 +224,10 @@
         "contentFallbackNotice": "本課程內容以{{content}}顯示（依課程語言設定）。"
       },
       "languagePanel": {
-        "title": "語言與字幕"
+        "title": "更多資訊",
+        "supportedLanguages": "支援語言",
+        "instructor": "課程講師",
+        "lastUpdated": "最後更新"
       },
       "completion": {
         "hasFinalAssignment": "設有待審核的結業作業",
@@ -270,6 +273,7 @@
     },
     "accessPanel": {
       "ready": "準備學習",
+      "aboutCourse": "關於本課程",
       "enterToLearn": "開啟學習頁面即可觀看影片、儲存進度並追蹤您的完成歷程。",
       "currentProgress": "目前進度",
       "nextLessonLabel": "下一單元：{{title}}",
@@ -277,7 +281,7 @@
       "contentComingSoon": "課程內容後續將會更新。",
       "freeEnrollCopy": "免費報名即可開始學習，並在各裝置間同步進度。",
       "processing": "處理中...",
-      "enrollAndEnter": "報名並開始"
+      "enrollAndEnter": "加入課程"
     },
     "loadingCourse": "正在載入課程詳情...",
     "notFound": "找不到課程。",

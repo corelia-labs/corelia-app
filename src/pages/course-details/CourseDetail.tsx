@@ -497,7 +497,6 @@ export default function CourseDetail() {
             <CourseAccessPanel
               resolvedCourseId={courseLoad.resolvedCourseId}
               enrolled={access.enrolled}
-              progressPercent={progress.progressPercent}
               isPublicEmptyCurriculum={isPublicEmptyCurriculum}
               hasStarted={progress.hasStarted}
               nextLesson={progress.nextLesson}
@@ -505,10 +504,16 @@ export default function CourseDetail() {
               loading={access.loading}
               onContinue={handleContinue}
               onEnroll={handleEnrollClick}
+              thumbnailUrl={course.thumbnail_url}
+              courseTitle={course.title}
             />
           </div>
           <div className="order-2 empty:hidden lg:order-none">
-            <CourseLanguagePanel course={course} lessons={lessons} />
+            <CourseLanguagePanel
+              course={course}
+              lessons={lessons}
+              instructor={instructorProfile}
+            />
           </div>
           <div className="order-4 empty:hidden lg:order-none">
             <CoursePartnerBrandPanel course={course} />

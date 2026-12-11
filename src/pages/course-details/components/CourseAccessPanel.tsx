@@ -1,7 +1,11 @@
+import { useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { ListChecks } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
+import { optimizedImageSrcSet, optimizedImageUrl } from "@/lib/imageUrl";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionHeader } from "@/components/SectionHeader";
 import { skeletonRevealClass } from "@/components/loading/skeletonReveal";
 import { cn } from "@/lib/utils";
 import type { CourseLesson } from "@/types/courses";
@@ -9,7 +13,6 @@ import type { CourseLesson } from "@/types/courses";
 interface CourseAccessPanelProps {
   resolvedCourseId: string | null;
   enrolled: boolean;
-  progressPercent: number;
   isPublicEmptyCurriculum: boolean;
   hasStarted: boolean;
   nextLesson: CourseLesson | null;
@@ -18,13 +21,15 @@ interface CourseAccessPanelProps {
   loading?: boolean;
   onContinue: () => void;
   onEnroll: () => void;
+  /** Course cover shown at the top of the card (Figma: sidebar "About this course"). */
+  thumbnailUrl?: string | null;
+  courseTitle?: string;
   className?: string;
 }
 
 export function CourseAccessPanel({
   resolvedCourseId,
   enrolled,
-  progressPercent,
   isPublicEmptyCurriculum,
   hasStarted,
   nextLesson,
@@ -32,18 +37,40 @@ export function CourseAccessPanel({
   loading = false,
   onContinue,
   onEnroll,
+  thumbnailUrl,
+  courseTitle,
   className,
 }: CourseAccessPanelProps) {
   const { t } = useTranslation("courses");
+  const [failedThumbnail, setFailedThumbnail] = useState<string | null>(null);
   const translate = (key: string, options?: Record<string, unknown>) =>
     String(t(key as never, options as never));
 
   return (
-    <div className={cn("overflow-hidden rounded-2xl border border-border-subtle bg-surface-base shadow-card", className)}>
-      <div className="border-b border-border-subtle bg-surface-raised px-4 py-3">
-        <h3 className="text-heading-small font-display text-foreground">{translate("detail.accessPanel.ready")}</h3>
-      </div>
-      <div className="p-4">
+    <section
+      aria-labelledby="course-about-title"
+      className={cn("flex flex-col gap-2.5 rounded-2xl border border-border px-4 pb-4 pt-3", className)}
+    >
+      <SectionHeader
+        className="gap-2"
+        titleId="course-about-title"
+        icon={<ListChecks className="size-5 shrink-0 text-foreground-muted" weight="duotone" aria-hidden />}
+        title={translate("detail.accessPanel.aboutCourse")}
+      />
+      <div className="flex flex-col gap-2.5">
+        {thumbnailUrl && thumbnailUrl !== failedThumbnail ? (
+          <img
+            src={optimizedImageUrl(thumbnailUrl, { width: 600 })}
+            srcSet={optimizedImageSrcSet(thumbnailUrl, 600)}
+            alt={courseTitle ?? ""}
+            loading="lazy"
+            decoding="async"
+            onError={() => setFailedThumbnail(thumbnailUrl)}
+            className="aspect-video w-full rounded-md object-cover"
+          />
+        ) : (
+          <div aria-hidden className="aspect-video w-full rounded-md bg-surface-raised" />
+        )}
         {loading && !isPublicEmptyCurriculum ? (
           <div className={skeletonRevealClass()} role="status" aria-busy="true" aria-label={translate("detail.loadingCourse")}>
             <Skeleton className="mb-4 h-4 w-full" />
@@ -54,7 +81,7 @@ export function CourseAccessPanel({
           <p className="text-sm leading-relaxed text-foreground-muted">{translate("detail.accessPanel.contentComingSoon")}</p>
         ) : enrolled ? (
           <>
-            <p className="mb-3 text-sm leading-relaxed text-foreground-muted">{translate("detail.accessPanel.enterToLearn")}</p>
+            {/* <p className="mb-3 text-sm leading-relaxed text-foreground-muted">{translate("detail.accessPanel.enterToLearn")}</p>
             <div className="mb-4 rounded-md bg-surface-raised p-3">
               <div className="flex items-center justify-between gap-3 text-xs text-foreground-muted">
                 <span>{translate("detail.accessPanel.currentProgress")}</span>
@@ -63,8 +90,8 @@ export function CourseAccessPanel({
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-surface-base">
                 <div className="h-full rounded-full bg-success" style={{ width: `${progressPercent}%` }} />
               </div>
-            </div>
-            <Button className="motion-press w-full" onClick={onContinue} disabled={!resolvedCourseId}>
+            </div> */}
+            <Button size="small" className="motion-press w-full" onClick={onContinue} disabled={!resolvedCourseId}>
               {nextLesson
                 ? hasStarted
                   ? translate("detail.spotlight.continueLearning")
@@ -75,13 +102,12 @@ export function CourseAccessPanel({
           </>
         ) : (
           <>
-            <p className="mb-4 text-sm leading-relaxed text-foreground-muted">{translate("detail.accessPanel.freeEnrollCopy")}</p>
-            <Button className="motion-press w-full" disabled={enrolling} onClick={onEnroll}>
+            <Button size="small" className="motion-press w-full capitalize" disabled={enrolling} onClick={onEnroll}>
               {enrolling ? translate("detail.accessPanel.processing") : translate("detail.accessPanel.enrollAndEnter")}
             </Button>
           </>
         )}
       </div>
-    </div>
+    </section>
   );
 }
