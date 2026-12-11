@@ -25,7 +25,7 @@ export function CoursesPageSkeleton() {
             </div>
           ))}
         </div>
-        <div className="mobile-bleed-grid mt-6 grid grid-cols-[minmax(0,335px)] justify-center gap-6 sm:grid-cols-[repeat(2,minmax(0,335px))] lg:grid-cols-[repeat(3,minmax(0,335px))]">
+        <div className="mobile-bleed-grid mt-6 grid grid-cols-[minmax(0,1fr)] justify-center gap-6 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(3,minmax(0,1fr))]">
           {Array.from({ length: 6 }).map((_, index) => (
             <div key={index} className="overflow-hidden rounded-2xl border border-border-subtle bg-surface-base">
               <Skeleton className="aspect-video w-full rounded-none" />
