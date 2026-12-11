@@ -16,7 +16,7 @@ export function CourseDetailLoading() {
     >
       <span className="sr-only">{String(t("detail.loadingCourse"))}</span>
       <Skeleton className="mobile-bleed-surface h-72 w-full rounded-2xl sm:h-80" />
-      <div className="mobile-bleed-grid mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
+      <div className="mobile-bleed-grid mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-12">
         <div className="order-2 min-w-0 space-y-6 lg:order-none">
           <div className="space-y-3 rounded-2xl border border-border-subtle p-4">
             <Skeleton className="h-6 w-48" />

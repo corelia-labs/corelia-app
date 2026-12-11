@@ -214,6 +214,11 @@
         "title": "Provided by",
         "websiteLabel": "Visit website"
       },
+      "tabs": {
+        "overview": "Overview",
+        "instructor": "Instructor",
+        "similar": "Similar courses"
+      },
       "otherCoursesByInstructor": "More courses by this instructor",
       "mainInstructorTag": "Lead instructor",
       "instructorCourseCount": "{{count}} courses",

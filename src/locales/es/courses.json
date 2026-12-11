@@ -215,6 +215,11 @@
         "title": "Ofrecido por",
         "websiteLabel": "Visitar sitio web"
       },
+      "tabs": {
+        "overview": "Resumen",
+        "instructor": "Instructor",
+        "similar": "Cursos similares"
+      },
       "otherCoursesByInstructor": "Más cursos de este instructor",
       "mainInstructorTag": "Instructor principal",
       "instructorCourseCount": "{{count}} cursos",

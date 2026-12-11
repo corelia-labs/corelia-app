@@ -21,7 +21,7 @@ export function CourseSkills({ skills }: CourseSkillsProps) {
   if (items.length === 0) return null;
 
   return (
-    <Card className="mt-6">
+    <Card>
       <CardContent className="p-6">
         <h2 className="text-heading-medium font-display text-foreground">
           {String(t("detail.courseDetail.skills.title"))}

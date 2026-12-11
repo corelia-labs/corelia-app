@@ -213,6 +213,11 @@
         "title": "提供元",
         "websiteLabel": "ウェブサイトを見る"
       },
+      "tabs": {
+        "overview": "概要",
+        "instructor": "講師",
+        "similar": "類似コース"
+      },
       "otherCoursesByInstructor": "この講師の他のコース",
       "mainInstructorTag": "メイン講師",
       "instructorCourseCount": "{{count}}件のコース",

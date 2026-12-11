@@ -213,6 +213,11 @@
         "title": "제공",
         "websiteLabel": "웹사이트 방문"
       },
+      "tabs": {
+        "overview": "개요",
+        "instructor": "강사",
+        "similar": "비슷한 강의"
+      },
       "otherCoursesByInstructor": "이 강사의 다른 강의",
       "mainInstructorTag": "대표 강사",
       "instructorCourseCount": "강의 {{count}}개",

@@ -213,6 +213,11 @@
         "title": "提供者",
         "websiteLabel": "造訪網站"
       },
+      "tabs": {
+        "overview": "概覽",
+        "instructor": "講師",
+        "similar": "相似課程"
+      },
       "otherCoursesByInstructor": "這位講師的其他課程",
       "mainInstructorTag": "主講師",
       "instructorCourseCount": "{{count}} 門課程",

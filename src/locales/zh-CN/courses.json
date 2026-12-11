@@ -213,6 +213,11 @@
         "title": "提供方",
         "websiteLabel": "访问网站"
       },
+      "tabs": {
+        "overview": "概览",
+        "instructor": "讲师",
+        "similar": "相似课程"
+      },
       "otherCoursesByInstructor": "该讲师的其他课程",
       "mainInstructorTag": "主讲师",
       "instructorCourseCount": "{{count}} 门课程",

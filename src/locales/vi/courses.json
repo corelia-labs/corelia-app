@@ -214,6 +214,11 @@
         "title": "Đối tác",
         "websiteLabel": "Xem website"
       },
+      "tabs": {
+        "overview": "Tổng quan",
+        "instructor": "Thông tin giảng viên",
+        "similar": "Khoá học tương tự"
+      },
       "otherCoursesByInstructor": "Khoá học khác của giảng viên",
       "mainInstructorTag": "Giảng viên chính",
       "instructorCourseCount": "{{count}} khoá học",
