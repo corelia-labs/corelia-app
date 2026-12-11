@@ -213,8 +213,10 @@
         "title": "提供元",
         "websiteLabel": "ウェブサイトを見る"
       },
+      "otherCoursesByInstructor": "この講師の他のコース",
       "mainInstructorTag": "メイン講師",
       "instructorCourseCount": "{{count}}件のコース",
+      "similarEmpty": "類似コースはまだありません。",
       "previewCourse": "コースをプレビュー",
       "stats": {
         "duration": "合計時間",

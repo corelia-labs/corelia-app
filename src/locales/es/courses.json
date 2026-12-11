@@ -215,8 +215,10 @@
         "title": "Ofrecido por",
         "websiteLabel": "Visitar sitio web"
       },
+      "otherCoursesByInstructor": "Más cursos de este instructor",
       "mainInstructorTag": "Instructor principal",
       "instructorCourseCount": "{{count}} cursos",
+      "similarEmpty": "Aún no hay cursos similares.",
       "previewCourse": "Vista previa del curso",
       "stats": {
         "duration": "Duración total",

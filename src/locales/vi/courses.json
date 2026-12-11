@@ -214,8 +214,10 @@
         "title": "Đối tác",
         "websiteLabel": "Xem website"
       },
+      "otherCoursesByInstructor": "Khoá học khác của giảng viên",
       "mainInstructorTag": "Giảng viên chính",
       "instructorCourseCount": "{{count}} khoá học",
+      "similarEmpty": "Chưa có khoá học tương tự.",
       "previewCourse": "Xem trước khoá học",
       "stats": {
         "duration": "Tổng thời lượng",

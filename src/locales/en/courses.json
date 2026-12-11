@@ -214,8 +214,10 @@
         "title": "Provided by",
         "websiteLabel": "Visit website"
       },
+      "otherCoursesByInstructor": "More courses by this instructor",
       "mainInstructorTag": "Lead instructor",
       "instructorCourseCount": "{{count}} courses",
+      "similarEmpty": "No similar courses yet.",
       "previewCourse": "Preview course",
       "stats": {
         "duration": "Total duration",

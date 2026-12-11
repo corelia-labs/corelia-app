@@ -213,8 +213,10 @@
         "title": "提供者",
         "websiteLabel": "造訪網站"
       },
+      "otherCoursesByInstructor": "這位講師的其他課程",
       "mainInstructorTag": "主講師",
       "instructorCourseCount": "{{count}} 門課程",
+      "similarEmpty": "目前沒有相似課程。",
       "previewCourse": "預覽課程",
       "stats": {
         "duration": "總時長",
