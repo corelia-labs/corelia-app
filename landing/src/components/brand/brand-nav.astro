@@ -15,9 +15,9 @@ const LINKS: { id: string; key: TranslationKey }[] = [
 ];
 ---
 
-<!-- Mục lục dính dưới header (header cao 56px = top-14); cuộn ngang khi màn hình hẹp -->
+<!-- Mục lục dính sát mép dưới header; chiều cao header đổi theo màn hình nên script đo và gán vào --brand-nav-top. Cuộn ngang khi màn hình hẹp. -->
 <nav
-    class="sticky top-14 z-10 border-b border-border bg-background/90 backdrop-blur"
+    class="sticky top-(--brand-nav-top,3.5rem) z-10 border-b border-border bg-background/90 backdrop-blur"
     aria-label={t("brand.nav.label")}
     data-brand-nav
 >
@@ -40,6 +40,13 @@ const LINKS: { id: string; key: TranslationKey }[] = [
 
 <script>
     const nav = document.querySelector<HTMLElement>("[data-brand-nav]");
+    const header = document.querySelector<HTMLElement>("[data-site-header]");
+    if (nav && header) {
+        // Header cao khác nhau theo breakpoint (~49px trên mobile, lớn hơn ở desktop): đo thật để không hở khe.
+        const syncTop = () => nav.style.setProperty("--brand-nav-top", `${header.offsetHeight}px`);
+        new ResizeObserver(syncTop).observe(header);
+        syncTop();
+    }
     if (nav) {
         const links = [...nav.querySelectorAll<HTMLAnchorElement>("[data-brand-nav-link]")];
         const sections = links
