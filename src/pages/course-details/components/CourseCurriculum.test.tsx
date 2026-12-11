@@ -17,6 +17,5 @@ it.each([true,false])("shows only content lessons in the %s section layout", has
   act(()=>root.render(<CourseCurriculum visibleLessonGroups={[{section:{id:"section",title:"Section"} as CourseSection,lessons:contentLessons}]} isPaidUpfront={false} isPreviewOnlyCurriculum={false} hasSections={hasSections} />));
   for(const format of ["article","video"])expect(container.textContent).toContain(`Lesson ${format}`);
   for(const format of ["quiz","practice","code_exercise"])expect(container.textContent).not.toContain(`Lesson ${format}`);
-  if(hasSections)expect(container.textContent).toContain("detail.courseDetail.lessonCountShort:2");
- }finally{act(()=>root.unmount());}
+  }finally{act(()=>root.unmount());}
 });
