@@ -444,7 +444,7 @@ export default function CourseDetail() {
     Boolean(course.is_external_aggregated);
 
   return (
-    <div className="container-app pb-6 pt-0 sm:py-8">
+    <div className="course-detail-page container-app pb-6 pt-0 sm:py-8">
       {canReviewDraft ? (
         <CourseDraftBanner
           courseId={courseLoad.resolvedCourseId ?? id ?? ""}
@@ -452,17 +452,19 @@ export default function CourseDetail() {
       ) : null}
 
       <Breadcrumb className="mb-8">
-        <BreadcrumbList>
+        <BreadcrumbList className="gap-0 font-display text-sm font-semibold capitalize leading-5 tracking-[0.14px]">
           <BreadcrumbItem>
-            <BreadcrumbLink>
+            <BreadcrumbLink className="inline-flex px-1 py-1.5 text-foreground">
               <Link to="/courses">{translate("common:home.allCourses")}</Link>
             </BreadcrumbLink>
           </BreadcrumbItem>
-          <BreadcrumbSeparator>
+          <BreadcrumbSeparator className="inline-flex p-2 text-foreground">
             <CaretRight aria-hidden weight="duotone" className="size-4" />
           </BreadcrumbSeparator>
           <BreadcrumbItem>
-            <BreadcrumbPage>{course.title}</BreadcrumbPage>
+            <BreadcrumbPage className="inline-block px-1 py-1.5 font-display text-sm font-semibold leading-5 tracking-[0.14px]">
+              {course.title}
+            </BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
@@ -509,7 +511,7 @@ export default function CourseDetail() {
           ) : null}
 
           {course.published && courseLoad.resolvedCourseId ? (
-            <div className="mt-4 flex flex-col items-end gap-2">
+            <div className="mt-4 flex flex-col items-end gap-2 empty:hidden">
               <FollowerPreview
                 subject={{ type: "course", id: courseLoad.resolvedCourseId }}
                 totalCount={course.follower_count ?? 0}
@@ -523,7 +525,7 @@ export default function CourseDetail() {
             value={activeTab}
             onValueChange={(value) => setActiveTab(value as typeof activeTab)}
           >
-            <Tabs.List level="3a" className="flex-wrap pt-5">
+            <Tabs.List level="3a" className="flex-wrap gap-2 pt-5">
               <Tabs.Tab value="overview">
                 {translate("detail.courseDetail.tabs.overview")}
               </Tabs.Tab>
@@ -538,7 +540,7 @@ export default function CourseDetail() {
             <Tabs.Panel value="overview" className="mt-8 flex flex-col gap-10">
               {hasAboutContent ? (
                 <section className="flex flex-col gap-6">
-                  <h2 className="font-display text-display-xs text-foreground">
+                  <h2 data-course-heading className="font-display text-foreground dark:text-[var(--neutral-200)]">
                     {translate("detail.accessPanel.aboutCourse")}
                   </h2>
                   <div className="flex flex-col gap-8">

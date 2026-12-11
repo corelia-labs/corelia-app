@@ -47,6 +47,12 @@
 .public-ui [data-sidebar=menu-button][data-active=true] { box-shadow: none; }
 .public-ui :is(a:not([data-slot="button"]), button:not([data-slot="button"]), input:not([data-slot="input"]), select, summary):focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 .public-ui .public-content [role=tablist] { max-width: 100%; overflow-x: auto; }
+/* Course detail follows the Figma desktop frame. */
+.public-ui .public-content [data-course-title] { font-size: 32px; line-height: 1.15; letter-spacing: -0.01em; }
+.public-ui .public-content [data-course-heading] { font-size: 28px; line-height: 1.2; font-weight: 500; }
+@media (min-width: 1280px) {
+  .public-ui .public-content .course-detail-page [role=tablist] button[role=tab] { min-height: 36px; }
+}
 .public-ui .public-content :is(input, select) { min-width: 0; }
 @media (min-width: 640px) {
   .public-ui .public-content > :is(div, main, section) { padding-inline: 24px; }

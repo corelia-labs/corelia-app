@@ -21,11 +21,11 @@ export function CourseDescription({
   if (!description?.trim() && !shouldShowAttribution) return null;
 
   return (
-    <section className="flex flex-col gap-3">
-      <h3 className="font-display text-heading-medium text-foreground">
+    <section className="flex flex-col gap-2.5">
+      <h3 className="font-display text-heading-medium text-foreground dark:text-[var(--neutral-200)]">
         {String(t("detail.courseDetail.overview.title"))}
       </h3>
-      {description?.trim() ? <Markdown content={description} /> : null}
+      {description?.trim() ? <Markdown content={description} variant="lesson" /> : null}
       {shouldShowAttribution ? (
         <div className="rounded-md border border-border-subtle bg-surface-raised p-4">
           <p className="text-sm font-medium text-foreground">Sources & Attribution</p>

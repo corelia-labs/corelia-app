@@ -106,12 +106,12 @@ export function CourseHero({
   return (
     <section className="flex flex-col gap-8">
         <div className="flex min-w-0 flex-col gap-4">
-          <h1 className="font-display text-display-small text-foreground">
+          <h1 data-course-title className="font-display text-display-small text-foreground">
             {course.title}
           </h1>
 
           {course.short_description ? (
-            <p className="max-w-[640px] font-body text-body-large text-foreground-muted">
+            <p className="max-w-[640px] font-body text-body-large text-foreground-subtle">
               {course.short_description}
             </p>
           ) : null}
@@ -227,7 +227,7 @@ export function CourseHero({
           <Link
             to={introLessonPath}
             aria-label={translate("detail.courseDetail.previewCourse")}
-            className="mobile-bleed-surface group relative block aspect-video w-full overflow-hidden bg-surface-raised sm:rounded-xl"
+            className="mobile-bleed-surface group relative block aspect-video w-full overflow-hidden bg-surface-raised"
           >
             <img
               src={`https://i.ytimg.com/vi/${introVideoId}/hqdefault.jpg`}
@@ -246,7 +246,7 @@ export function CourseHero({
             >
               <PlayIcon className="size-7" weight="fill" />
             </span>
-            <span className="absolute inset-x-0 bottom-0 px-4 py-3 text-center font-display text-sm font-semibold capitalize text-white">
+            <span className="absolute inset-x-0 bottom-0 px-4 pb-3 pt-1.5 text-center font-display text-sm font-semibold capitalize leading-5 tracking-[0.14px] text-white">
               {translate("detail.courseDetail.previewCourse")}
             </span>
           </Link>

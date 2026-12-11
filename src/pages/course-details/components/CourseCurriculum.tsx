@@ -95,7 +95,7 @@ export function CourseCurriculum({
 
   return (
     <section className="flex flex-col gap-6">
-      <h2 className="font-display text-display-xs text-foreground">
+      <h2 data-course-heading className="font-display text-foreground dark:text-[var(--neutral-200)]">
         {translate("detail.courseDetail.curriculum.title")}
       </h2>
 
