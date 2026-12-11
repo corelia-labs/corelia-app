@@ -13,6 +13,7 @@ const linkColumns = [
     links: [
       { label: "Blockchain Lab", href: "https://lab.corelia.academy/" },
       { label: "UniHackFest", href: "https://unihackfest.vn" },
+      { label: t("footer.brand"), href: translatePath("/brand"), internal: true },
     ],
   },
   {
@@ -67,8 +68,8 @@ const linkColumns = [
                 {col.links.map((link) => (
                   <a
                     href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    target={"internal" in link ? undefined : "_blank"}
+                    rel={"internal" in link ? undefined : "noopener noreferrer"}
                     class="text-base font-medium leading-[1.15] text-foreground transition-opacity hover:opacity-80 md:text-xl md:leading-[1.2]"
                     style="font-family: var(--font-heading);"
                   >
@@ -88,12 +89,6 @@ const linkColumns = [
     >
       <p>{t("footer.copyright")}</p>
       <div class="flex flex-wrap gap-x-5 gap-y-2">
-        <a
-          class="transition-colors hover:text-foreground"
-          href={translatePath("/brand")}
-        >
-          {t("footer.brand")}
-        </a>
         <a
           class="transition-colors hover:text-foreground"
           href={translatePath("/terms")}
