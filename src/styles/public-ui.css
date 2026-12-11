@@ -58,14 +58,15 @@
   .public-ui .public-content > :is(div, main, section) { padding-inline: 24px; }
   .public-ui .public-content h1 { font-size: 36px; }
 }
+/* One frame for every page beside the main sidebar, with the same numbers as Home.
+   Admin and instructor pages have their own sidebar wrapper and are left alone. */
 @media (min-width: 1024px) {
-  .public-ui .public-content > :is(div, main, section) { padding-inline: 32px; }
-}
-@media (min-width: 1024px) {
-  .public-ui .public-content > :is(.course-catalog-page, .full-page-empty-state) {
-    padding-inline: 64px;
-    padding-block: 48px;
+  .public-ui .app-content > :is(div, main, section):not([data-slot=sidebar-wrapper]) {
+    max-width: 1280px;
+    margin-inline: auto;
+    padding: 48px 64px;
   }
+  .public-ui .app-content .course-catalog-page > main { max-width: none; }
 }
 .public-ui .public-content .course-catalog h1 {
   font-size: 28px;

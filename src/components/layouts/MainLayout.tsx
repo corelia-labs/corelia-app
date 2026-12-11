@@ -35,7 +35,7 @@ const MainLayout = () => {
           className="scrollbar-design flex min-h-[calc(100svh-var(--app-header-height))] min-w-0 flex-col lg:overflow-y-auto"
           style={{ "--main-shell-header-height": "var(--app-header-height)" } as CSSProperties}
         >
-          <div className={publicUI ? "public-content flex-1" : "flex-1"}>
+          <div className={publicUI ? "app-content public-content flex-1" : "app-content flex-1"}>
             <Outlet />
           </div>
         </SidebarInset>
