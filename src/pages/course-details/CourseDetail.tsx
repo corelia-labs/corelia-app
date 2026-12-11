@@ -45,6 +45,7 @@ import { useDynamicPageTitle } from "@/components/navigation/PageTitle";
 import { FollowerPreview } from "@/components/social/FollowerPreview";
 import { CourseCompletionCertificatePanel } from "@/components/courses/CourseCompletionCertificatePanel";
 import type { CertificateIssueReason } from "@/lib/courses";
+import { getYoutubeVideoId } from "@/types/courses";
 
 export default function CourseDetail() {
   const queryClient = useQueryClient();
@@ -257,6 +258,13 @@ export default function CourseDetail() {
     [lessons, courseLoad.sections],
   );
   const contentLessons = useMemo(() => getCourseContentLessons(sortedLessons), [sortedLessons]);
+  const introLesson = useMemo(
+    () =>
+      contentLessons.find(
+        (lesson) => lesson.youtube_url && getYoutubeVideoId(lesson.youtube_url),
+      ) ?? null,
+    [contentLessons],
+  );
   const lessonsBySection = useMemo<CurriculumGroup[]>(
     () =>
       courseLoad.sections.map((section) => ({
@@ -428,6 +436,12 @@ export default function CourseDetail() {
         previewLessons={[]}
         displayTotalDuration={displayTotalDuration}
         curriculumCountLabel={curriculumCountLabel}
+        introVideoUrl={introLesson?.youtube_url ?? null}
+        introLessonPath={
+          introLesson && courseLoad.resolvedCourseId
+            ? `/study/${courseLoad.resolvedCourseId}/lesson/${introLesson.id}`
+            : null
+        }
         onCertificateClaimed={(issuedAt) =>
           access.setEnrollment(
             access.enrollment ? { ...access.enrollment, certificate_issued_at: issuedAt } : null,
