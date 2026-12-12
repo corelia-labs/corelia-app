@@ -345,7 +345,7 @@ export default function ProjectsPage() {
       </header>
 
       <section className="course-catalog-filters space-y-5">
-        <div className="grid w-full max-w-[1072px] grid-cols-1 gap-2 xl:grid-cols-[520px_352px_auto] xl:items-center">
+        <div className="grid w-full grid-cols-1 gap-2 xl:grid-cols-[520px_352px_auto] xl:items-center">
           <DropdownMenu
             open={hackathonDropdownOpen}
             onOpenChange={(nextOpen) => {

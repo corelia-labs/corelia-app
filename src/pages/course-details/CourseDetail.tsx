@@ -1,11 +1,23 @@
 import { CourseResources } from "@/components/courses/CourseResources";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { invalidateLearningProgress } from "@/features/learning/invalidateLearningProgress";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { CaretRight } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
+import { Tabs } from "@/components/ui/tabs";
+import { instructorCoursesQueryOptions } from "@/features/courses/courseQueries";
 import { toast } from "sonner";
 import { useAuth } from "@/stores/authStore";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import {
   checkAndIssueCertificate,
   courseHasCertificate,
@@ -39,12 +51,15 @@ import { CourseLanguagePanel } from "./components/CourseLanguagePanel";
 import { CoursePartnerBrandPanel } from "./components/CoursePartnerBrandPanel";
 import { CourseSponsorsPanel } from "./components/CourseSponsorsPanel";
 import { CourseInstructorSection } from "./components/CourseInstructorSection";
+import { CourseInstructorCourses } from "./components/CourseInstructorCourses";
+import { CourseSimilarCourses } from "./components/CourseSimilarCourses";
 import { useInstructorProfile } from "./hooks/useInstructorProfile";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useDynamicPageTitle } from "@/components/navigation/PageTitle";
 import { FollowerPreview } from "@/components/social/FollowerPreview";
 import { CourseCompletionCertificatePanel } from "@/components/courses/CourseCompletionCertificatePanel";
 import type { CertificateIssueReason } from "@/lib/courses";
+import { getYoutubeVideoId } from "@/types/courses";
 
 export default function CourseDetail() {
   const queryClient = useQueryClient();
@@ -54,6 +69,7 @@ export default function CourseDetail() {
       String(t(key as never, options as never)),
     [t],
   );
+  const [activeTab, setActiveTab] = useState<"overview" | "instructor" | "similar">("overview");
   const completionSyncAttemptedRef = useRef<Set<string>>(new Set());
   const syncEpochRef = useRef(0);
   const [completionSyncing, setCompletionSyncing] = useState(false);
@@ -257,6 +273,13 @@ export default function CourseDetail() {
     [lessons, courseLoad.sections],
   );
   const contentLessons = useMemo(() => getCourseContentLessons(sortedLessons), [sortedLessons]);
+  const introLesson = useMemo(
+    () =>
+      contentLessons.find(
+        (lesson) => lesson.youtube_url && getYoutubeVideoId(lesson.youtube_url),
+      ) ?? null,
+    [contentLessons],
+  );
   const lessonsBySection = useMemo<CurriculumGroup[]>(
     () =>
       courseLoad.sections.map((section) => ({
@@ -277,6 +300,9 @@ export default function CourseDetail() {
   });
 
   const { profile: instructorProfile } = useInstructorProfile(courseLoad.course?.instructor_id);
+  const { data: instructorCourses } = useQuery(
+    instructorCoursesQueryOptions(courseLoad.course?.instructor_id, i18n.language),
+  );
   const canReviewDraft =
     courseLoad.course &&
     !courseLoad.course.published &&
@@ -411,93 +437,162 @@ export default function CourseDetail() {
     return <CourseDetailError message={courseLoad.error} />;
 
   const course = courseLoad.course;
+  const hasAboutContent =
+    Boolean(course.description?.trim()) ||
+    (course.learning_outcomes ?? []).some((item) => item.trim()) ||
+    (course.skills ?? []).some((item) => item.trim()) ||
+    Boolean(course.is_external_aggregated);
 
   return (
-    <div className="container-app pb-6 pt-0 sm:py-8">
+    <div className="course-detail-page container-app pb-6 pt-0 sm:py-8">
       {canReviewDraft ? (
         <CourseDraftBanner
           courseId={courseLoad.resolvedCourseId ?? id ?? ""}
         />
       ) : null}
 
-      <CourseHero
-        course={course}
-        enrollment={access.enrollment}
-        isPaidUpfront={false}
-        isFreeWithPaidCertificate={false}
-        previewLessons={[]}
-        displayTotalDuration={displayTotalDuration}
-        curriculumCountLabel={curriculumCountLabel}
-        onCertificateClaimed={(issuedAt) =>
-          access.setEnrollment(
-            access.enrollment ? { ...access.enrollment, certificate_issued_at: issuedAt } : null,
-          )
-        }
-      />
+      <Breadcrumb className="mb-8">
+        <BreadcrumbList className="gap-0 font-display text-sm font-semibold capitalize leading-5 tracking-[0.14px]">
+          <BreadcrumbItem>
+            <BreadcrumbLink className="inline-flex px-1 py-1.5 text-foreground">
+              <Link to="/courses">{translate("common:home.allCourses")}</Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator className="inline-flex p-2 text-foreground">
+            <CaretRight aria-hidden weight="duotone" className="size-4" />
+          </BreadcrumbSeparator>
+          <BreadcrumbItem>
+            <BreadcrumbPage className="inline-block px-1 py-1.5 font-display text-sm font-semibold leading-5 tracking-[0.14px]">
+              {course.title}
+            </BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
 
-      {courseCompleted ? (
-        <CourseCompletionCertificatePanel
-          className="mt-4"
-          hasCertificate={hasCourseCertificate}
-          certificateIssued={certificateIssued}
-          issuing={completionSyncing || certificateIssuing || isIssuanceFlowActive}
-          issueReason={certificateIssueReason}
-          issueError={completionSyncError || certificateIssueError}
-          achievementsPath={achievementsPath}
-          onRetry={
-            !course.is_updating && (hasCourseCertificate || !completionSynced || completionSyncError)
-              ? () => void syncCertificate()
-              : undefined
-          }
-          onRevert={handleRevert}
-        />
-      ) : null}
-
-      {course.published && courseLoad.resolvedCourseId ? (
-        <div className="mt-4 flex flex-col items-end gap-2">
-          <FollowerPreview
-            subject={{ type: "course", id: courseLoad.resolvedCourseId }}
-            totalCount={course.follower_count ?? 0}
-          />
-        </div>
-      ) : null}
-
-      <div className="mobile-bleed-grid mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-6">
-        <div className="order-3 min-w-0 lg:order-none">
-          <CourseLearningOutcomes outcomes={course.learning_outcomes ?? []} />
-          <CourseSkills skills={course.skills ?? []} />
-
-          <CourseDescription
-            description={course.description ?? ""}
-            isExternalAggregated={course.is_external_aggregated}
-            externalSourceUrls={course.external_source_urls}
-            externalSourceAttributionNote={course.external_source_attribution_note}
-          />
-
-          <CourseCurriculum
-            visibleLessonGroups={visibleLessonGroups}
+      <div className="mobile-bleed-grid grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-x-12 lg:gap-y-8">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <CourseHero
+            course={course}
+            enrollment={access.enrollment}
             isPaidUpfront={false}
-            isPreviewOnlyCurriculum={false}
-            hasSections={courseLoad.course?.has_sections ?? true}
+            isFreeWithPaidCertificate={false}
+            previewLessons={[]}
+            displayTotalDuration={displayTotalDuration}
+            curriculumCountLabel={curriculumCountLabel}
+            introVideoUrl={introLesson?.youtube_url ?? null}
+            introLessonPath={
+              introLesson && courseLoad.resolvedCourseId
+                ? `/study/${courseLoad.resolvedCourseId}/lesson/${introLesson.id}`
+                : null
+            }
+            onCertificateClaimed={(issuedAt) =>
+              access.setEnrollment(
+                access.enrollment ? { ...access.enrollment, certificate_issued_at: issuedAt } : null,
+              )
+            }
           />
 
-          <CourseResources resources={course.course_resources} className="mt-6" />
-
-          {instructorProfile || course.instructors !== undefined ? (
-            <CourseInstructorSection
-              profile={instructorProfile}
-              coInstructors={course.co_instructors ?? []}
-              instructors={course.instructors}
+          {courseCompleted ? (
+            <CourseCompletionCertificatePanel
+              className="mt-4"
+              hasCertificate={hasCourseCertificate}
+              certificateIssued={certificateIssued}
+              issuing={completionSyncing || certificateIssuing || isIssuanceFlowActive}
+              issueReason={certificateIssueReason}
+              issueError={completionSyncError || certificateIssueError}
+              achievementsPath={achievementsPath}
+              onRetry={
+                !course.is_updating && (hasCourseCertificate || !completionSynced || completionSyncError)
+                  ? () => void syncCertificate()
+                  : undefined
+              }
+              onRevert={handleRevert}
             />
+          ) : null}
+
+          {course.published && courseLoad.resolvedCourseId ? (
+            <div className="mt-4 flex flex-col items-end gap-2 empty:hidden">
+              <FollowerPreview
+                subject={{ type: "course", id: courseLoad.resolvedCourseId }}
+                totalCount={course.follower_count ?? 0}
+              />
+            </div>
           ) : null}
         </div>
 
-        <aside className="contents lg:sticky lg:top-24 lg:flex lg:flex-col lg:gap-4 lg:self-start">
+        <div className="order-3 min-w-0 lg:order-none lg:col-start-1 lg:row-start-2">
+          <Tabs.Root
+            value={activeTab}
+            onValueChange={(value) => setActiveTab(value as typeof activeTab)}
+          >
+            <Tabs.List level="3a" className="flex-wrap gap-2 pt-5">
+              <Tabs.Tab value="overview">
+                {translate("detail.courseDetail.tabs.overview")}
+              </Tabs.Tab>
+              <Tabs.Tab value="instructor">
+                {translate("detail.courseDetail.tabs.instructor")}
+              </Tabs.Tab>
+              <Tabs.Tab value="similar">
+                {translate("detail.courseDetail.tabs.similar")}
+              </Tabs.Tab>
+            </Tabs.List>
+
+            <Tabs.Panel value="overview" className="mt-8 flex flex-col gap-10">
+              {hasAboutContent ? (
+                <section className="flex flex-col gap-6">
+                  <h2 data-course-heading className="font-display text-foreground dark:text-[var(--neutral-200)]">
+                    {translate("detail.accessPanel.aboutCourse")}
+                  </h2>
+                  <div className="flex flex-col gap-8">
+                    <CourseDescription
+                      description={course.description ?? ""}
+                      isExternalAggregated={course.is_external_aggregated}
+                      externalSourceUrls={course.external_source_urls}
+                      externalSourceAttributionNote={course.external_source_attribution_note}
+                    />
+                    <CourseLearningOutcomes outcomes={course.learning_outcomes ?? []} />
+                    <CourseSkills skills={course.skills ?? []} />
+                  </div>
+                </section>
+              ) : null}
+
+              <CourseCurriculum
+                courseId={courseLoad.resolvedCourseId}
+                visibleLessonGroups={visibleLessonGroups}
+                isPaidUpfront={false}
+                isPreviewOnlyCurriculum={false}
+                hasSections={courseLoad.course?.has_sections ?? true}
+              />
+
+              <CourseResources resources={course.course_resources} />
+            </Tabs.Panel>
+
+            <Tabs.Panel value="instructor" className="mt-8 flex flex-col gap-8">
+              {instructorProfile || course.instructors !== undefined ? (
+                <CourseInstructorSection
+                  profile={instructorProfile}
+                  coInstructors={course.co_instructors ?? []}
+                  instructors={course.instructors}
+                  courseCount={instructorCourses?.length}
+                />
+              ) : null}
+              <CourseInstructorCourses
+                instructorId={course.instructor_id}
+                excludeCourseId={course.id}
+              />
+            </Tabs.Panel>
+
+            <Tabs.Panel value="similar" className="mt-8">
+              <CourseSimilarCourses course={course} />
+            </Tabs.Panel>
+          </Tabs.Root>
+        </div>
+
+        <aside className="contents lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-6 lg:self-start">
           <div className="order-1 empty:hidden lg:order-none">
             <CourseAccessPanel
               resolvedCourseId={courseLoad.resolvedCourseId}
               enrolled={access.enrolled}
-              progressPercent={progress.progressPercent}
               isPublicEmptyCurriculum={isPublicEmptyCurriculum}
               hasStarted={progress.hasStarted}
               nextLesson={progress.nextLesson}
@@ -505,10 +600,16 @@ export default function CourseDetail() {
               loading={access.loading}
               onContinue={handleContinue}
               onEnroll={handleEnrollClick}
+              thumbnailUrl={course.thumbnail_url}
+              courseTitle={course.title}
             />
           </div>
           <div className="order-2 empty:hidden lg:order-none">
-            <CourseLanguagePanel course={course} lessons={lessons} />
+            <CourseLanguagePanel
+              course={course}
+              lessons={lessons}
+              instructor={instructorProfile}
+            />
           </div>
           <div className="order-4 empty:hidden lg:order-none">
             <CoursePartnerBrandPanel course={course} />

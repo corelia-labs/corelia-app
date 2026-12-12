@@ -1,13 +1,14 @@
 import { useRef, useState } from "react";
-import { optimizedImageSrcSet, optimizedImageUrl } from "@/lib/imageUrl";
 import { useQueryClient } from "@tanstack/react-query";
 import { invalidateLearningProgress } from "@/features/learning/invalidateLearningProgress";
 import { Info } from "lucide-react";
-import { FileText } from "@phosphor-icons/react";
+import { FileText, PlayIcon, TimerIcon } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { CourseBadge } from "@/components/courses/CourseBadge";
 import { AiCourseBadge } from "@/components/courses/AiCourseBadge";
+import { Badge } from "@/components/ui/badge";
+import { Timestamp } from "@/components/ui/timestamp";
 import i18n from "@/i18n";
 import {
   checkAndIssueCertificate,
@@ -19,12 +20,13 @@ import {
 import {
   formatDuration,
   getCourseLevelLabel,
+  getYoutubeVideoId,
   type Course,
   type CourseLesson,
   type Enrollment,
 } from "@/types/courses";
 import type { ContentLocale } from "@/lib/locales";
-import { appPath } from "@/lib/appUrl";
+import { Link } from "react-router";
 
 interface CourseHeroProps {
   course: Course;
@@ -34,6 +36,10 @@ interface CourseHeroProps {
   previewLessons: CourseLesson[];
   displayTotalDuration: number;
   curriculumCountLabel: string;
+  /** YouTube URL of the first video lesson, used as the preview image in the large media block. */
+  introVideoUrl?: string | null;
+  /** Study path of that lesson; clicking the preview opens it. */
+  introLessonPath?: string | null;
   onCertificateClaimed?: (issuedAt: string) => void;
 }
 
@@ -45,6 +51,8 @@ export function CourseHero({
   previewLessons,
   displayTotalDuration,
   curriculumCountLabel,
+  introVideoUrl,
+  introLessonPath,
   onCertificateClaimed,
 }: CourseHeroProps) {
   const { t } = useTranslation(["courses", "common"]);
@@ -52,7 +60,6 @@ export function CourseHero({
     String(t(key as never, options as never));
   const translateCommon = (key: string, options?: Record<string, unknown>) =>
     String(t(`common:${key}` as never, options as never));
-  const [failedThumbnailSrc, setFailedThumbnailSrc] = useState<string | null>(null);
   const [claiming, setClaiming] = useState(false);
   const claimInFlight = useRef(false);
   const queryClient = useQueryClient();
@@ -94,21 +101,45 @@ export function CourseHero({
 
   const localeLabel = (loc: ContentLocale) => translateCommon(`language.${loc}`);
 
-  const courseThumbnailSrc =
-    course.thumbnail_url &&
-    course.thumbnail_url.trim().length > 0 &&
-    course.thumbnail_url !== failedThumbnailSrc
-      ? course.thumbnail_url
-      : null;
+  const introVideoId = introVideoUrl ? getYoutubeVideoId(introVideoUrl) : null;
 
   return (
-    <section className="mobile-bleed-surface rounded-2xl border border-border-subtle bg-surface-base shadow-card">
-      <div className="grid gap-0 sm:gap-6 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.55fr)] lg:items-start">
-        <div className="min-w-0 p-4 sm:p-0">
+    <section className="flex flex-col gap-8">
+        <div className="flex min-w-0 flex-col gap-4">
+          <h1 data-course-title className="font-display text-display-small text-foreground">
+            {course.title}
+          </h1>
+
+          {course.short_description ? (
+            <p className="max-w-[640px] font-body text-body-large text-foreground-subtle">
+              {course.short_description}
+            </p>
+          ) : null}
+
+          <Timestamp
+            type="full"
+            size="large"
+            className="gap-3"
+            date={(
+              <span className="inline-flex items-center gap-3">
+                <Badge size="small" color="primary">
+                  {getCourseLevelLabel(course.level)}
+                </Badge>
+                <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                  <FileText className="size-6" aria-hidden weight="duotone" />
+                  {curriculumCountLabel}
+                </span>
+              </span>
+            )}
+            time={displayTotalDuration > 0 ? (
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <TimerIcon className="size-6" aria-hidden weight="duotone" />
+                {formatDuration(displayTotalDuration)}
+              </span>
+            ) : undefined}
+          />
+
           <div className="flex flex-wrap items-center gap-2 text-xs text-foreground-muted">
-            <CourseBadge variant="secondary">
-              {getCourseLevelLabel(course.level)}
-            </CourseBadge>
             <CourseBadge variant="secondary">{translate("pricing.freeLearning")}</CourseBadge>
             <AiCourseBadge course={course} />
             {showCertificateAvailableBadge ? (
@@ -147,38 +178,7 @@ export function CourseHero({
             ) : null}
           </div>
 
-          <h1 className="mt-3 text-heading-large font-display text-foreground">
-            {course.title}
-          </h1>
-
-          {course.short_description ? (
-            <p className="mt-3 text-body-medium font-body text-foreground-muted">
-              {course.short_description}
-            </p>
-          ) : null}
-
-          <div className="mt-6 grid gap-4 text-sm">
-            <dl className="grid grid-cols-1 gap-2 rounded-md bg-surface-raised p-4 text-sm sm:grid-cols-2">
-              {displayTotalDuration > 0 ? (
-                <div>
-                  <dt className="text-foreground-muted">
-                    {translate("detail.courseDetail.stats.duration")}
-                  </dt>
-                  <dd className="mt-0.5 font-medium text-foreground">
-                    {formatDuration(displayTotalDuration)}
-                  </dd>
-                </div>
-              ) : null}
-              <div>
-                <dt className="text-foreground-muted">
-                  {translate("detail.courseDetail.stats.curriculum")}
-                </dt>
-                <dd className="mt-0.5 font-medium text-foreground">
-                  {curriculumCountLabel}
-                </dd>
-              </div>
-            </dl>
-
+          <div className="grid gap-4 text-sm empty:hidden">
             {course.is_updating ? (
               <div className="rounded-md border border-border-subtle bg-surface-raised p-4 text-sm">
                 <div className="flex items-start gap-2">
@@ -223,41 +223,34 @@ export function CourseHero({
           </div>
         </div>
 
-        <div className="order-first overflow-hidden bg-surface-raised sm:order-last sm:rounded-md">
-          <div className="relative aspect-video">
+        {introVideoId && introLessonPath ? (
+          <Link
+            to={introLessonPath}
+            aria-label={translate("detail.courseDetail.previewCourse")}
+            className="mobile-bleed-surface group relative block aspect-video w-full overflow-hidden bg-surface-raised"
+          >
             <img
-              src={appPath("/Corelia_Banner_Square.png")}
+              src={`https://i.ytimg.com/vi/${introVideoId}/hqdefault.jpg`}
               alt=""
-              aria-hidden
+              loading="eager"
               decoding="async"
-              className="absolute inset-0 size-full object-cover opacity-90"
+              className="absolute inset-0 size-full object-cover"
             />
-
-            {courseThumbnailSrc ? (
-              <img
-                src={optimizedImageUrl(courseThumbnailSrc, { width: 1200 })} srcSet={optimizedImageSrcSet(courseThumbnailSrc, 1200)}
-                alt={course.title}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                onError={() => setFailedThumbnailSrc(course.thumbnail_url)}
-                className="absolute inset-0 size-full object-contain sm:object-cover"
-              />
-            ) : null}
-
-            {!courseThumbnailSrc ? (
-              <div className="absolute inset-0 grid place-items-center bg-linear-to-br from-transparent via-transparent to-background/10">
-                <div className="flex items-center gap-2 rounded-full bg-surface-base/70 px-3 py-1 text-xs font-medium text-foreground-muted backdrop-blur">
-                  <FileText className="size-4" aria-hidden weight="duotone" />
-                  {translate("detail.courseDetail.thumbnailFallback", {
-                    defaultValue: "Chưa có hình ảnh khoá học",
-                  })}
-                </div>
-              </div>
-            ) : null}
-          </div>
-        </div>
-      </div>
+            <span
+              aria-hidden
+              className="absolute inset-0 bg-linear-to-b from-transparent to-background/90"
+            />
+            <span
+              aria-hidden
+              className="absolute left-1/2 top-1/2 grid h-12 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-xl bg-red-600/90 text-white transition-transform duration-150 group-hover:scale-105"
+            >
+              <PlayIcon className="size-7" weight="fill" />
+            </span>
+            <span className="absolute inset-x-0 bottom-0 px-4 pb-3 pt-1.5 text-center font-display text-sm font-semibold capitalize leading-5 tracking-[0.14px] text-white">
+              {translate("detail.courseDetail.previewCourse")}
+            </span>
+          </Link>
+        ) : null}
     </section>
   );
 }

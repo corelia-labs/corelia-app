@@ -299,7 +299,7 @@ export default function ContestPublicLayout() {
   return (
     <div className="pb-10">
       {previewAuthorized ? <div className="border-b border-warning/30 bg-warning-muted px-4 py-2 text-center text-sm font-medium text-foreground" role="status">{t("public.previewNotice")}</div> : null}
-      <PageContainer width="default" className="px-0 pb-0 pt-0 sm:px-6 sm:pt-5 lg:px-8 lg:pt-12 lg:pb-0">
+      <PageContainer width="default" className="px-0 pb-0 pt-0 sm:px-6 sm:pt-5 lg:px-0 lg:pt-0 lg:pb-0">
         <BackLink to="/hackathons" className="mb-4xl">
           {t("detail.errorState.backToList")}
         </BackLink>
@@ -473,7 +473,7 @@ export default function ContestPublicLayout() {
       >
   <div className="mobile-bleed-surface sticky top-[var(--app-header-height)] z-30 mt-6 bg-background lg:top-0 lg:mt-8 lg:pt-0 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-10 after:bg-linear-to-b after:from-background/90 after:via-background/30 after:to-transparent after:content-['']">
           <div ref={tabsScrollerRef} className="overflow-x-auto overscroll-x-contain scroll-px-4 scrollbar-hidden">
-            <PageContainer width="default" className="py-0">
+            <PageContainer width="default" className="py-0 lg:px-0">
               <Tabs.List ref={tabsListRef} level="3a" className="relative min-w-max gap-2 py-1 lg:py-0" aria-label={t("public.tabsLabel")}>
                 <Tabs.Indicator
                   ref={tabIndicatorRef}
@@ -499,7 +499,7 @@ export default function ContestPublicLayout() {
           </div>
         </div>
 
-        <PageContainer width="default" className="px-0 pt-3xl sm:px-6 sm:pt-3xl lg:px-8">
+        <PageContainer width="default" className="px-0 pt-3xl sm:px-6 sm:pt-3xl lg:px-0">
           <Tabs.Panel value={activeTab} className="mobile-bleed-grid">
             <Outlet
               context={{

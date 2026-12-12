@@ -215,6 +215,16 @@
         "title": "Ofrecido por",
         "websiteLabel": "Visitar sitio web"
       },
+      "tabs": {
+        "overview": "Resumen",
+        "instructor": "Instructor",
+        "similar": "Cursos similares"
+      },
+      "otherCoursesByInstructor": "Más cursos de este instructor",
+      "mainInstructorTag": "Instructor principal",
+      "instructorCourseCount": "{{count}} cursos",
+      "similarEmpty": "Aún no hay cursos similares.",
+      "previewCourse": "Vista previa del curso",
       "stats": {
         "duration": "Duración total",
         "curriculum": "Plan de estudios",
@@ -226,7 +236,10 @@
         "contentFallbackNotice": "El contenido de este curso se muestra en {{content}} (según la configuración de idioma del curso)."
       },
       "languagePanel": {
-        "title": "Idioma y subtítulos"
+        "title": "Más información",
+        "supportedLanguages": "Idiomas disponibles",
+        "instructor": "Instructor del curso",
+        "lastUpdated": "Última actualización"
       },
       "completion": {
         "hasFinalAssignment": "Tiene un trabajo final para revisión",
@@ -288,6 +301,7 @@
     },
     "accessPanel": {
       "ready": "Listo para aprender",
+      "aboutCourse": "Sobre este curso",
       "enterToLearn": "Abre la página de aprendizaje para ver vídeos, guardar tu progreso y seguir tu camino hacia la finalización.",
       "currentProgress": "Progreso actual",
       "nextLessonLabel": "Siguiente lección: {{title}}",
@@ -295,7 +309,7 @@
       "contentComingSoon": "El contenido del curso se actualizará en el futuro.",
       "freeEnrollCopy": "Inscríbete gratis para empezar a aprender y sincronizar tu progreso entre dispositivos.",
       "processing": "Procesando...",
-      "enrollAndEnter": "Inscribirme y empezar"
+      "enrollAndEnter": "Unirme al curso"
     },
     "loadingCourse": "Cargando detalles del curso...",
     "notFound": "Curso no encontrado.",
