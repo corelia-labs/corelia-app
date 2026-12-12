@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowUpRight, ListChecks } from "@phosphor-icons/react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
-import { SectionHeader } from "@/components/SectionHeader";
+import { SectionCard, SectionHeader } from "@/components/SectionHeader";
 import { UserAvatar } from "@/components/UserAvatar";
 import { getCourseSupportedLocales } from "@/lib/courses";
 import type { Course, CourseLesson } from "@/types/courses";
@@ -52,10 +52,7 @@ export function CourseLanguagePanel({
       : null;
 
   return (
-    <section
-      aria-labelledby="course-info-title"
-      className="flex flex-col gap-2.5 rounded-2xl border border-border px-4 pb-4 pt-3"
-    >
+    <SectionCard aria-labelledby="course-info-title">
       <SectionHeader
         className="gap-2"
         titleId="course-info-title"
@@ -93,6 +90,6 @@ export function CourseLanguagePanel({
           </InfoRow>
         ) : null}
       </dl>
-    </section>
+    </SectionCard>
   );
 }

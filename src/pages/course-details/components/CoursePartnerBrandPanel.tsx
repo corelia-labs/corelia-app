@@ -3,7 +3,7 @@ import { optimizedImageSrcSet, optimizedImageUrl } from "@/lib/imageUrl";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
 import { Handshake } from "@phosphor-icons/react";
-import { SectionHeader } from "@/components/SectionHeader";
+import { SectionCard, SectionHeader } from "@/components/SectionHeader";
 import type { Course, CoursePartner, SupportedCourseLocale } from "@/types/courses";
 import { normalizeCourseLocale } from "@/lib/courses";
 
@@ -58,10 +58,7 @@ export function CoursePartnerBrandPanel({
   if (visible.length === 0) return null;
 
   return (
-    <section
-      aria-labelledby="course-partner-title"
-      className="flex flex-col gap-2.5 rounded-2xl border border-border px-4 pb-4 pt-3"
-    >
+    <SectionCard aria-labelledby="course-partner-title">
       <SectionHeader
         className="gap-2"
         titleId="course-partner-title"
@@ -134,7 +131,7 @@ export function CoursePartnerBrandPanel({
             );
           })}
         </div>
-    </section>
+    </SectionCard>
   );
 }
 

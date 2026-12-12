@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { skeletonRevealClass } from "@/components/loading/skeletonReveal";
+import { SectionCard } from "@/components/SectionHeader";
 import { cn } from "@/lib/utils";
 
 /** Title row and divider of a sidebar card, same geometry as `SectionHeader`. */
@@ -56,12 +57,12 @@ export function CourseDetailLoading() {
         </div>
 
         <div className="flex flex-col gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <div className="flex flex-col gap-2.5 rounded-2xl border border-border px-4 pb-4 pt-3">
+          <SectionCard>
             <SidebarHeadingSkeleton />
             <Skeleton className="aspect-video w-full rounded-md" />
             <Skeleton className="h-8 w-full rounded-md" />
-          </div>
-          <div className="flex flex-col gap-2.5 rounded-2xl border border-border px-4 pb-4 pt-3">
+          </SectionCard>
+          <SectionCard>
             <SidebarHeadingSkeleton />
             <div className="flex flex-col gap-6">
               {["h-5 w-28", "h-6 w-36", "h-5 w-32"].map((valueClass) => (
@@ -71,7 +72,7 @@ export function CourseDetailLoading() {
                 </div>
               ))}
             </div>
-          </div>
+          </SectionCard>
         </div>
 
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">

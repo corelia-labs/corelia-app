@@ -5,9 +5,8 @@ import { useTranslation } from "react-i18next";
 import { optimizedImageSrcSet, optimizedImageUrl } from "@/lib/imageUrl";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SectionHeader } from "@/components/SectionHeader";
+import { SectionCard, SectionHeader } from "@/components/SectionHeader";
 import { skeletonRevealClass } from "@/components/loading/skeletonReveal";
-import { cn } from "@/lib/utils";
 import type { CourseLesson } from "@/types/courses";
 
 interface CourseAccessPanelProps {
@@ -47,10 +46,7 @@ export function CourseAccessPanel({
     String(t(key as never, options as never));
 
   return (
-    <section
-      aria-labelledby="course-about-title"
-      className={cn("flex flex-col gap-2.5 rounded-2xl border border-border px-4 pb-4 pt-3", className)}
-    >
+    <SectionCard aria-labelledby="course-about-title" className={className}>
       <SectionHeader
         className="gap-2"
         titleId="course-about-title"
@@ -106,6 +102,6 @@ export function CourseAccessPanel({
           </>
         )}
       </div>
-    </section>
+    </SectionCard>
   );
 }

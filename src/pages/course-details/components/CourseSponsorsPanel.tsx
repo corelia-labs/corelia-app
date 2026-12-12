@@ -1,6 +1,6 @@
 import { Globe } from "lucide-react";
 import { Medal } from "@phosphor-icons/react";
-import { SectionHeader } from "@/components/SectionHeader";
+import { SectionCard, SectionHeader } from "@/components/SectionHeader";
 import { optimizedImageSrcSet, optimizedImageUrl } from "@/lib/imageUrl";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
@@ -46,10 +46,7 @@ export function CourseSponsorsPanel({
   if (visible.length === 0) return null;
 
   return (
-    <section
-      aria-labelledby="course-sponsors-title"
-      className="flex flex-col gap-2.5 rounded-2xl border border-border px-4 pb-4 pt-3"
-    >
+    <SectionCard aria-labelledby="course-sponsors-title">
       <SectionHeader
         className="gap-2"
         titleId="course-sponsors-title"
@@ -113,6 +110,6 @@ export function CourseSponsorsPanel({
           );
         })}
       </div>
-    </section>
+    </SectionCard>
   );
 }
