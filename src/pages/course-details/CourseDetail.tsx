@@ -557,6 +557,7 @@ export default function CourseDetail() {
               ) : null}
 
               <CourseCurriculum
+                courseId={courseLoad.resolvedCourseId}
                 visibleLessonGroups={visibleLessonGroups}
                 isPaidUpfront={false}
                 isPreviewOnlyCurriculum={false}

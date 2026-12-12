@@ -1,5 +1,6 @@
 import { lessonText } from "@/features/learning/lessonCopy";
 import { FileText } from "@phosphor-icons/react";
+import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { CurriculumSection } from "@/components/courses/CurriculumSection";
 import { Action } from "@/components/ui/action";
@@ -21,10 +22,12 @@ export interface CurriculumGroup {
 
 function LessonRow({
   lesson,
+  courseId,
   isPaidUpfront,
   translate,
 }: {
   lesson: CourseLesson;
+  courseId: string | null;
   isPaidUpfront: boolean;
   translate: (key: string, options?: Record<string, unknown>) => string;
 }) {
@@ -36,11 +39,10 @@ function LessonRow({
 
   return (
     <Action
-      render={<div />}
+      render={courseId ? <Link to={`/study/${courseId}/lesson/${lesson.id}`} /> : <div />}
       nativeButton={false}
-      tabIndex={-1}
       size="small"
-      className="cursor-default hover:bg-transparent"
+      className={courseId ? undefined : "cursor-default hover:bg-transparent"}
       icon={<FileText aria-hidden weight="duotone" />}
       label={lessonText(lesson.title)}
       supportingText={description || undefined}
@@ -78,6 +80,7 @@ function LessonRow({
 }
 
 interface CourseCurriculumProps {
+  courseId?: string | null;
   visibleLessonGroups: CurriculumGroup[];
   isPaidUpfront: boolean;
   isPreviewOnlyCurriculum: boolean;
@@ -85,6 +88,7 @@ interface CourseCurriculumProps {
 }
 
 export function CourseCurriculum({
+  courseId = null,
   visibleLessonGroups,
   isPaidUpfront,
   hasSections = true,
@@ -111,7 +115,7 @@ export function CourseCurriculum({
               bodyClassName="py-md"
             >
               {sectionLessons.map((lesson) => (
-                <LessonRow key={lesson.id} lesson={lesson} isPaidUpfront={isPaidUpfront} translate={translate} />
+                <LessonRow key={lesson.id} lesson={lesson} courseId={courseId} isPaidUpfront={isPaidUpfront} translate={translate} />
               ))}
             </CurriculumSection>
           ))}
@@ -122,6 +126,7 @@ export function CourseCurriculum({
             <LessonRow
               key={lesson.id}
               lesson={lesson}
+              courseId={courseId}
               isPaidUpfront={isPaidUpfront}
               translate={translate}
             />
