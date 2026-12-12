@@ -115,21 +115,17 @@ function InstructorCard({
         </Badge>
       ) : null}
       <div className="h-60 w-full shrink-0 overflow-hidden bg-surface-overlay sm:w-[200px]">
-        {avatarUrl ? (
-          <img src={avatarUrl} alt={name} loading="lazy" decoding="async" className="size-full object-cover" />
-        ) : (
-          <UserAvatar
-            userId={userId}
-            avatarUrl={avatarUrl}
-            avatarSeed={avatarSeed}
-            avatarConfig={avatarConfig}
-            alt={name}
-            fallback={initials(name)}
-            className="size-full rounded-none"
-            imageClassName="rounded-none"
-            fallbackClassName="rounded-none"
-          />
-        )}
+        <UserAvatar
+          userId={userId}
+          avatarUrl={avatarUrl}
+          avatarSeed={avatarSeed}
+          avatarConfig={avatarConfig}
+          alt={name}
+          fallback={initials(name)}
+          className="size-full rounded-none after:rounded-none"
+          imageClassName="rounded-none"
+          fallbackClassName="rounded-none"
+        />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-6">
