@@ -108,13 +108,13 @@ function InstructorCard({
   ].filter((row): row is NonNullable<typeof row> => row !== null);
 
   return (
-    <div className="relative flex flex-col gap-6 rounded-2xl bg-sidebar px-4 py-6 sm:flex-row sm:items-center sm:gap-8 sm:px-8">
+    <div className="relative flex flex-col gap-6 rounded-2xl bg-sidebar px-4 pb-6 pt-12 sm:flex-row sm:items-center sm:gap-8 sm:px-8 sm:py-6">
       {tagLabel ? (
         <Badge size="xsmall" color="primary" className="absolute right-3 top-3 z-10">
           {tagLabel}
         </Badge>
       ) : null}
-      <div className="h-60 w-full shrink-0 overflow-hidden bg-surface-overlay sm:w-[200px]">
+      <div className="aspect-[5/6] w-full shrink-0 overflow-hidden bg-surface-overlay sm:w-[200px]">
         <UserAvatar
           userId={userId}
           avatarUrl={avatarUrl}
