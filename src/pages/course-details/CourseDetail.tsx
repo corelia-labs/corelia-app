@@ -469,8 +469,8 @@ export default function CourseDetail() {
         </BreadcrumbList>
       </Breadcrumb>
 
-      <div className="mobile-bleed-grid grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-x-12 lg:gap-y-8">
-        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-x-12 xl:gap-y-8">
+        <div className="min-w-0 xl:col-start-1 xl:row-start-1">
           <CourseHero
             course={course}
             enrollment={access.enrollment}
@@ -520,7 +520,7 @@ export default function CourseDetail() {
           ) : null}
         </div>
 
-        <div className="order-3 min-w-0 lg:order-none lg:col-start-1 lg:row-start-2">
+        <div className="order-3 min-w-0 xl:order-none xl:col-start-1 xl:row-start-2">
           <Tabs.Root
             value={activeTab}
             onValueChange={(value) => setActiveTab(value as typeof activeTab)}
@@ -588,7 +588,7 @@ export default function CourseDetail() {
           </Tabs.Root>
         </div>
 
-        <aside className="contents lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-6 lg:self-start">
+        <aside className="contents xl:sticky xl:top-4 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:flex xl:flex-col xl:gap-6 xl:self-start">
           <div className="order-1 empty:hidden lg:order-none">
             <CourseAccessPanel
               resolvedCourseId={courseLoad.resolvedCourseId}

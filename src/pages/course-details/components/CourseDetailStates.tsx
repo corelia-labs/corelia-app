@@ -38,8 +38,8 @@ export function CourseDetailLoading() {
         <Skeleton className="h-4 w-48" />
       </div>
 
-      <div className="mobile-bleed-grid grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-x-12 lg:gap-y-8">
-        <div className="flex min-w-0 flex-col gap-8 lg:col-start-1 lg:row-start-1">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_280px] xl:gap-x-12 xl:gap-y-8">
+        <div className="flex min-w-0 flex-col gap-8 xl:col-start-1 xl:row-start-1">
           <div className="flex flex-col gap-4">
             <Skeleton className="h-[37px] w-3/4" />
             <div className="flex h-[45px] max-w-[640px] flex-col justify-center gap-2.5">
@@ -56,7 +56,7 @@ export function CourseDetailLoading() {
           <Skeleton className="mobile-bleed-surface aspect-video w-full rounded-none" />
         </div>
 
-        <div className="flex flex-col gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+        <div className="flex flex-col gap-6 xl:col-start-2 xl:row-span-2 xl:row-start-1">
           <SectionCard>
             <SidebarHeadingSkeleton />
             <Skeleton className="aspect-video w-full rounded-md" />
@@ -75,7 +75,7 @@ export function CourseDetailLoading() {
           </SectionCard>
         </div>
 
-        <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+        <div className="min-w-0 xl:col-start-1 xl:row-start-2">
           <div className="flex gap-2 pt-5">
             <Skeleton className="h-9 w-24 rounded-full" />
             <Skeleton className="h-9 w-28 rounded-full" />
