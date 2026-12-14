@@ -1,6 +1,7 @@
 import { NavLink } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { skeletonRevealClass } from "@/components/loading/skeletonReveal";
 import { cn } from "@/lib/utils";
@@ -13,72 +14,45 @@ export function ContestDetailLoadingCard({
   translate?: (key: string, options?: Record<string, unknown>) => string;
 }) {
   return (
-    <PageContainer width="default">
-      <div
-        className={cn("space-y-4 sm:space-y-5", skeletonRevealClass())}
-        role="status"
-        aria-live="polite"
-        aria-busy="true"
-        aria-label={translate ? translate("detail.loading.title") : "Loading"}
-      >
-        <Skeleton className="h-4 w-48" />
-        <Card className="overflow-hidden">
-          <Skeleton className="aspect-[21/9] w-full rounded-none" />
-          <CardContent className="space-y-4 p-4 sm:p-6">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-              <div className="min-w-0 flex-1 space-y-3">
-                <div className="flex items-center gap-2">
-                  <Skeleton className="h-4 w-24 rounded-full" />
-                  <Skeleton className="h-6 w-28 rounded-full" />
-                </div>
-                <Skeleton className="h-8 w-full max-w-xl" />
-                <Skeleton className="h-4 w-full max-w-2xl" />
-                <Skeleton className="h-4 w-3/4 max-w-xl" />
-              </div>
-              <div className="flex shrink-0 gap-2">
-                <Skeleton className="h-11 w-36" />
-                <Skeleton className="h-11 w-24" />
-              </div>
+    <div
+      className={cn("pb-10", skeletonRevealClass())}
+      role="status"
+      aria-live="polite"
+      aria-busy="true"
+      aria-label={translate ? translate("detail.loading.title") : "Loading"}
+    >
+      <PageContainer width="default" className="px-0 pb-0 pt-0 sm:px-6 sm:pt-5 lg:px-0 lg:pt-0 lg:pb-0">
+        <Skeleton className="mb-4xl h-8 w-32" />
+        <div className="mobile-bleed-surface">
+          <Skeleton className="aspect-[21/9] w-full rounded-xl" />
+          <div className="flex flex-col gap-4 px-4 pt-6 sm:px-0 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
+            <div className="min-w-0 flex-1">
+              <Skeleton className="h-[34px] w-3/4 max-w-xl" />
+              <Skeleton className="mt-3 h-5 w-full max-w-[640px] lg:mt-4" />
+              <Skeleton className="mt-4 h-8 w-64 max-w-full lg:mt-8" />
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-2xl border border-border-subtle bg-surface-base shadow-card p-3"
-                >
-                  <Skeleton className="h-3 w-20" />
-                  <Skeleton className="mt-2 h-4 w-28" />
-                </div>
-              ))}
+            <Separator className="lg:hidden" />
+            <div className="flex w-full items-center justify-end gap-4 sm:w-auto lg:shrink-0">
+              <Skeleton className="h-11 flex-1 rounded-lg sm:w-28 sm:flex-none lg:h-8" />
+              <Skeleton className="size-10 shrink-0 rounded-full" />
             </div>
-          </CardContent>
-        </Card>
-
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,360px)] xl:items-start xl:gap-8">
-          <div className="order-2 space-y-6 xl:order-1">
-            <Skeleton className="h-11 w-full" />
-            {Array.from({ length: 3 }).map((_, idx) => (
-              <Card key={idx}>
-                <CardContent className="space-y-3 p-4 sm:p-6">
-                  <Skeleton className="h-5 w-40" />
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-5/6" />
-                  <Skeleton className="h-4 w-2/3" />
-                </CardContent>
-              </Card>
-            ))}
           </div>
-          <Card className="order-1 xl:order-2">
-            <CardContent className="space-y-4 p-4 sm:p-6">
-              <Skeleton className="h-5 w-36" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-11 w-full" />
-              <Skeleton className="h-24 w-full" />
-            </CardContent>
-          </Card>
         </div>
-      </div>
-    </PageContainer>
+        <div className="mt-8 grid gap-6 sm:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <div key={index} className="flex flex-col gap-2">
+              <Skeleton className="h-[22px] w-40" />
+              <Skeleton className="h-[34px] w-32" />
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 flex gap-2 overflow-hidden lg:mt-8">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <Skeleton key={index} className="h-9 w-24 shrink-0 rounded-full" />
+          ))}
+        </div>
+      </PageContainer>
+    </div>
   );
 }
 
