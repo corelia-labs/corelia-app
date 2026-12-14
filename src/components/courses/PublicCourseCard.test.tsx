@@ -34,3 +34,14 @@ it("keeps the thumbnail image for an AI course that has one", () => {
 it("keeps the book icon for a non-AI course without a thumbnail", () => {
   expect(render(base)).not.toContain(COVER);
 });
+
+it("never renders the AI badge in either card variant", () => {
+  const course = { ...base, course_type: "ai_generated" } as Course;
+  const defaultHtml = renderToStaticMarkup(
+    <MemoryRouter><TooltipProvider>
+      <PublicCourseCard course={course} participantPreview={{ count: 0, participants: [] }} />
+    </TooltipProvider></MemoryRouter>,
+  );
+  expect(render(course)).not.toContain("aiGenerated");
+  expect(defaultHtml).not.toContain("aiGenerated");
+});

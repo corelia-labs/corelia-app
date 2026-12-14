@@ -6,7 +6,6 @@ import { FileText, PlayIcon, TimerIcon } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { CourseBadge } from "@/components/courses/CourseBadge";
-import { AiCourseBadge } from "@/components/courses/AiCourseBadge";
 import { Badge } from "@/components/ui/badge";
 import { Timestamp } from "@/components/ui/timestamp";
 import i18n from "@/i18n";
@@ -141,7 +140,6 @@ export function CourseHero({
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-foreground-muted">
             <CourseBadge variant="secondary">{translate("pricing.freeLearning")}</CourseBadge>
-            <AiCourseBadge course={course} />
             {showCertificateAvailableBadge ? (
               <CourseBadge variant="secondary">
                 {translate("detail.courseDetail.certificateAvailable")}
