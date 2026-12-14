@@ -56,7 +56,7 @@ function payloadInternalPath(
 }
 
 function InboxScroller({ compact, drawer, contentClassName, children }: { compact: boolean; drawer: boolean; contentClassName?: string; children: ReactNode }) {
-  if (compact) return <ScrollArea className="max-h-[21.5625rem]" viewportClassName="max-h-[inherit]" contentClassName={contentClassName}>{children}</ScrollArea>;
+  if (compact) return <ScrollArea className="max-h-[21.5625rem]" viewportRender={<div tabIndex={-1} />} viewportClassName="max-h-[inherit]" contentClassName={contentClassName}>{children}</ScrollArea>;
   return <div className={drawer ? undefined : "py-4"}>{children}</div>;
 }
 
