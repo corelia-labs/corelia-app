@@ -6,7 +6,7 @@ function normalizeSkill(value: string) {
 
 /**
  * Ranks other published courses by how close they are to `current`:
- * shared skills weigh most, then same level, then same instructor.
+ * more shared skills first, then same level, then same instructor.
  * Ties fall back to the most recently updated course.
  */
 export function pickSimilarCourses(
@@ -26,15 +26,18 @@ export function pickSimilarCourses(
           .map(normalizeSkill)
           .filter((skill) => currentSkills.has(skill)),
       ).size;
-      const score =
-        sharedSkills * 2 +
-        (candidate.level === current.level ? 1 : 0) +
-        (candidate.instructor_id === current.instructor_id ? 1 : 0);
-      return { candidate, score };
+      return {
+        candidate,
+        sharedSkills,
+        sameLevel: Number(candidate.level === current.level),
+        sameInstructor: Number(candidate.instructor_id === current.instructor_id),
+      };
     })
     .sort(
       (a, b) =>
-        b.score - a.score ||
+        b.sharedSkills - a.sharedSkills ||
+        b.sameLevel - a.sameLevel ||
+        b.sameInstructor - a.sameInstructor ||
         (Date.parse(b.candidate.updated_at) || 0) -
           (Date.parse(a.candidate.updated_at) || 0),
     )

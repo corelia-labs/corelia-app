@@ -35,3 +35,20 @@ it("breaks ties by most recent update and respects the limit", () => {
   );
   expect(picked.map((c) => c.id)).toEqual(["new", "mid"]);
 });
+
+it("ranks a shared skill above level and instructor together", () => {
+  const current = course("c", { skills: ["Solidity"] });
+  const picked = pickSimilarCourses(current, [
+    course("metadata-only", { updated_at: "2026-06-01T00:00:00Z" }),
+    course("shared-skill", { skills: ["solidity"], level: "advanced", instructor_id: "i2" }),
+  ]);
+  expect(picked.map((c) => c.id)).toEqual(["shared-skill", "metadata-only"]);
+});
+
+it("ranks the same level above the same instructor", () => {
+  const picked = pickSimilarCourses(course("c"), [
+    course("same-instructor", { level: "advanced", updated_at: "2026-06-01T00:00:00Z" }),
+    course("same-level", { instructor_id: "i2" }),
+  ]);
+  expect(picked.map((c) => c.id)).toEqual(["same-level", "same-instructor"]);
+});
