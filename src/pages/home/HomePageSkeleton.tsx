@@ -34,8 +34,8 @@ export function HomePageSkeleton() {
         <div className="min-w-0 md:col-start-1 md:row-start-1 @max-[807px]:col-auto!">
           <section className="mobile-bleed-surface px-5 pt-5 pb-4 sm:px-0 sm:py-0">
             <div className="space-y-2">
-              <Skeleton className="h-8 w-48 rounded-md" />
-              <Skeleton className="h-4 w-full max-w-md rounded" />
+              <Skeleton className="h-[34px] w-48 rounded-md" />
+              <Skeleton className="h-[22px] w-full max-w-md rounded" />
             </div>
           </section>
         </div>

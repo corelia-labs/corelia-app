@@ -24,14 +24,9 @@ export function HomeHeader({
     <section className="mobile-bleed-surface px-5 pt-5 pb-4 sm:px-0 sm:py-0">
       <div className="flex flex-col gap-2">
         {loading ? (
-          <div className="text-[11px] font-medium uppercase tracking-wide text-foreground-muted">
-            {t("home.syncing")} {/*t("home.dashboard")*/}
-          </div>
-        ) : null}
-        {loading ? (
           <div className="space-y-2">
-            <Skeleton className="h-8 w-48 rounded-md" />
-            <Skeleton className="h-4 w-full max-w-md rounded" />
+            <Skeleton className="h-[34px] w-48 rounded-md" />
+            <Skeleton className="h-[22px] w-full max-w-md rounded" />
           </div>
         ) : (
           <>
