@@ -560,7 +560,6 @@ export default function CourseDetail() {
                 courseId={courseLoad.resolvedCourseId}
                 visibleLessonGroups={visibleLessonGroups}
                 isPaidUpfront={false}
-                isPreviewOnlyCurriculum={false}
                 hasSections={courseLoad.course?.has_sections ?? true}
               />
 

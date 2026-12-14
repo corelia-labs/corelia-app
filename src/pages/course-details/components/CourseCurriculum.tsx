@@ -83,7 +83,6 @@ interface CourseCurriculumProps {
   courseId?: string | null;
   visibleLessonGroups: CurriculumGroup[];
   isPaidUpfront: boolean;
-  isPreviewOnlyCurriculum: boolean;
   hasSections?: boolean;
 }
 
@@ -103,8 +102,8 @@ export function CourseCurriculum({
         {translate("detail.courseDetail.curriculum.title")}
       </h2>
 
-      {hasSections ? (
-        <div className="flex flex-col overflow-hidden border-x border-b border-stroke-divider">
+      {visibleLessonGroups.length === 0 ? null : hasSections ? (
+        <div className="flex flex-col overflow-hidden border-x border-b border-stroke-divider [&>section[data-open=false]:last-child>div:first-child]:border-b-0">
           {visibleLessonGroups.map(({ section, lessons: sectionLessons }, sectionIndex) => (
             <CurriculumSection
               key={section.id}
