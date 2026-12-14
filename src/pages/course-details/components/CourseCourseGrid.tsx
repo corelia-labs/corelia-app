@@ -12,11 +12,10 @@ export function CourseCourseGridSkeleton() {
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2" aria-busy="true">
       {Array.from({ length: 4 }, (_, index) => (
         <div key={index} className="flex flex-col">
-          <Skeleton className="aspect-video w-full rounded-md" />
-          <div className="flex flex-col gap-4 p-4">
+          <Skeleton className="aspect-video w-full rounded-lg" />
+          <div className="flex flex-col gap-2 p-4">
             <Skeleton className="h-[22px] w-3/4" />
-            <Skeleton className="h-5 w-1/2" />
-            <Skeleton className="h-6 w-1/3" />
+            <Skeleton className="h-6 w-1/2" />
           </div>
         </div>
       ))}
