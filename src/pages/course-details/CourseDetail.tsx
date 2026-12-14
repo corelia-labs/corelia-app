@@ -104,6 +104,7 @@ export default function CourseDetail() {
     setCompletionSyncing(false);
     setCertificateIssuing(false);
     setIsIssuanceFlowActive(false);
+    setActiveTab("overview");
   }, [courseLoad.resolvedCourseId]);
 
   const access = useCourseEnrollmentAccess({
@@ -452,7 +453,7 @@ export default function CourseDetail() {
       ) : null}
 
       <Breadcrumb className="mb-8">
-        <BreadcrumbList className="gap-0 font-display text-sm font-semibold capitalize leading-5 tracking-[0.14px]">
+        <BreadcrumbList className="gap-0 font-display text-sm font-semibold leading-5 tracking-[0.14px]">
           <BreadcrumbItem>
             <BreadcrumbLink className="inline-flex px-1 py-1.5 text-foreground">
               <Link to="/courses">{translate("common:home.allCourses")}</Link>
@@ -589,7 +590,7 @@ export default function CourseDetail() {
         </div>
 
         <aside className="contents xl:sticky xl:top-4 xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:flex xl:flex-col xl:gap-6 xl:self-start">
-          <div className="order-1 empty:hidden lg:order-none">
+          <div className="order-1 empty:hidden xl:order-none">
             <CourseAccessPanel
               resolvedCourseId={courseLoad.resolvedCourseId}
               enrolled={access.enrolled}
@@ -604,17 +605,17 @@ export default function CourseDetail() {
               courseTitle={course.title}
             />
           </div>
-          <div className="order-2 empty:hidden lg:order-none">
+          <div className="order-2 empty:hidden xl:order-none">
             <CourseLanguagePanel
               course={course}
               lessons={lessons}
               instructor={course.instructors?.length === 0 ? null : instructorProfile}
             />
           </div>
-          <div className="order-4 empty:hidden lg:order-none">
+          <div className="order-4 empty:hidden xl:order-none">
             <CoursePartnerBrandPanel course={course} />
           </div>
-          <div className="order-5 empty:hidden lg:order-none">
+          <div className="order-5 empty:hidden xl:order-none">
             <CourseSponsorsPanel sponsors={course.sponsors} />
           </div>
         </aside>

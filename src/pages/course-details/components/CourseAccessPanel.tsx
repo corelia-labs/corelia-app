@@ -96,7 +96,7 @@ export function CourseAccessPanel({
           </>
         ) : (
           <>
-            <Button size="small" className="motion-press w-full capitalize" disabled={enrolling} onClick={onEnroll}>
+            <Button size="small" className="motion-press w-full" disabled={enrolling} onClick={onEnroll}>
               {enrolling ? translate("detail.accessPanel.processing") : translate("detail.accessPanel.enrollAndEnter")}
             </Button>
           </>

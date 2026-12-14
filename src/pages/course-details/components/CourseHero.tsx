@@ -236,7 +236,7 @@ export function CourseHero({
             />
             <span
               aria-hidden
-              className="absolute inset-0 bg-linear-to-b from-transparent to-background/90"
+              className="absolute inset-0 bg-linear-to-b from-transparent to-black/80"
             />
             <span
               aria-hidden
@@ -244,7 +244,7 @@ export function CourseHero({
             >
               <PlayIcon className="size-7" weight="fill" />
             </span>
-            <span className="absolute inset-x-0 bottom-0 px-4 pb-3 pt-1.5 text-center font-display text-sm font-semibold capitalize leading-5 tracking-[0.14px] text-white">
+            <span className="absolute inset-x-0 bottom-0 px-4 pb-3 pt-1.5 text-center font-display text-sm font-semibold leading-5 tracking-[0.14px] text-white">
               {translate("detail.courseDetail.previewCourse")}
             </span>
           </Link>
