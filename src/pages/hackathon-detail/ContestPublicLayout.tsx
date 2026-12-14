@@ -264,7 +264,7 @@ export default function ContestPublicLayout() {
     <Button
       type="button"
       size="small"
-      className="min-h-11 w-full sm:w-auto lg:min-h-0"
+      className="min-h-11 flex-1 sm:flex-none lg:min-h-0"
       data-hackathon-control
       disabled
     >
@@ -274,7 +274,7 @@ export default function ContestPublicLayout() {
     <Button
       type="button"
       size="small"
-      className="min-h-11 w-full sm:w-auto lg:min-h-0"
+      className="min-h-11 flex-1 sm:flex-none lg:min-h-0"
       data-hackathon-control
       disabled={registerMutation.isPending}
       onClick={() => {

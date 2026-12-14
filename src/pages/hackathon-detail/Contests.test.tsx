@@ -10,7 +10,7 @@ import Contests from "./Contests";
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const state = vi.hoisted(() => ({ items: [] as Contest[], catalogFails: false }));
+const state = vi.hoisted(() => ({ items: [] as Contest[], catalogFails: false, catalogPends: false }));
 
 vi.mock("@/lib/supabase", () => ({
   supabase: {
@@ -84,6 +84,7 @@ vi.mock("@/features/hackathons/hackathonQueries", () => ({
   publicHackathonCatalogQueryOptions: () => ({
     queryKey: ["hackathons", "catalog-test"],
     queryFn: async () => {
+      if (state.catalogPends) return new Promise<Contest[]>(() => {});
       if (state.catalogFails) throw new Error("catalog request failed");
       return state.items;
     },
@@ -119,6 +120,7 @@ describe("Hackathon catalog card", () => {
     document.body.appendChild(container);
     state.items = [];
     state.catalogFails = false;
+    state.catalogPends = false;
   });
 
   afterEach(() => {
@@ -244,6 +246,27 @@ describe("Hackathon catalog card", () => {
     await chooseSort("deadlineSoonest");
     expect(getTitles()).toEqual(["near", "fallback", "far", "undated"]);
 
+    await view.cleanup();
+  });
+
+  it("bleeds the cards to the screen edge but keeps the section heading in the gutter", async () => {
+    state.items = [{ id: "open", slug: "open", title: "Open", status: "published" } as Contest];
+    const view = await renderPage();
+
+    const heading = container.querySelector("h2.course-catalog-section-title");
+    expect(heading).not.toBeNull();
+    expect(heading?.closest(".mobile-bleed-grid")).toBeNull();
+    expect(container.querySelector("article")?.closest(".mobile-bleed-grid")).not.toBeNull();
+    await view.cleanup();
+  });
+
+  it("draws the heading and card placeholders while loading", async () => {
+    state.catalogPends = true;
+    const view = await renderPage();
+
+    const list = container.querySelector(".mobile-bleed-grid");
+    expect(list?.querySelectorAll("article")).toHaveLength(3);
+    expect(list?.parentElement?.querySelector('[data-slot="separator"]')).not.toBeNull();
     await view.cleanup();
   });
 

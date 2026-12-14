@@ -300,6 +300,19 @@ describe("draft hackathon preview", () => {
     }
   });
 
+  it("lets the register button share its row on phones", async () => {
+    const view = renderRoute("/hackathons/published-demo/overview");
+    await settle();
+    try {
+      const findAction = () => Array.from(view.container.querySelector("header")?.querySelectorAll("button") ?? []).find((button) => button.textContent === "public.register");
+      for (let attempt = 0; attempt < 40 && !findAction(); attempt += 1) await settle();
+      expect(findAction()?.className).toContain("flex-1");
+      expect(findAction()?.className).not.toContain("w-full");
+    } finally {
+      await view.cleanup();
+    }
+  });
+
   it("shows placeholders for unset deadlines without creating invalid time elements", async () => {
     const view = renderRoute("/hackathons/published-demo/overview");
     await settle();
