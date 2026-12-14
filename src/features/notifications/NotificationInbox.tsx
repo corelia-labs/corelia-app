@@ -271,7 +271,7 @@ export function NotificationInbox({ compact = false, drawer = false, onNavigate,
                 return (
                   <li
                     key={n.id}
-                    className={cn("relative", compact && "flex items-start rounded-sm hover:bg-dropdown-hover", drawer && "flex flex-col gap-2.5")}
+                    className={cn("relative", compact && "flex items-start rounded-md hover:bg-dropdown-hover", drawer && "flex flex-col gap-2.5")}
                     onClickCapture={event => { if (!n.group_key && (event.target as HTMLElement).closest("a")) markRead(n.id); }}
                   >
                     {compact

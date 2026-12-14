@@ -707,7 +707,7 @@ export default function Header({ publicUI = false }: { publicUI?: boolean }) {
                     </User>
                   }
                 />
-                <DropdownMenuContent align="end" sideOffset={8} className="z-20 w-60 rounded-3xl border-dropdown-container-border bg-dropdown-surface p-2 shadow-sm">
+                <DropdownMenuContent align="end" sideOffset={8} className="z-20 w-60 rounded-2xl border-dropdown-container-border bg-dropdown-surface p-2 shadow-sm">
                   {/* {user?.id ? <div className="flex items-center justify-between gap-2 px-3 py-2 text-sm"><span className="truncate font-medium">{displayName}</span><span className="flex shrink-0 flex-col items-end gap-1"><XpBadge total={xpQuery.data?.[user.id]} /><XpRankBadge total={xpQuery.data?.[user.id]} /></span></div> : null} */}
                   {accountDropdownItems.map((item) => (
                     <Action
