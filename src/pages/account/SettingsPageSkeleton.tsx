@@ -34,11 +34,9 @@ export function SettingsAccountSkeleton() {
 export function SettingsPageSkeleton() {
   const { t } = useTranslation("account");
   return (
-    <div className={skeletonRevealClass()} role="status" aria-busy="true">
+    <SettingsPage className={skeletonRevealClass()} role="status" aria-busy="true" title={t("nav.settings.title")} subtitle={t("nav.settings.description")}>
       <span className="sr-only">Loading</span>
-      <SettingsPage title={t("nav.settings.title")} subtitle={t("nav.settings.description")}>
-        <SettingsAccountSkeleton />
-      </SettingsPage>
-    </div>
+      <SettingsAccountSkeleton />
+    </SettingsPage>
   );
 }

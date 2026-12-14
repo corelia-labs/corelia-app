@@ -1,11 +1,12 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
 
 /** Khung trang trong khu Cài đặt theo Figma: bề rộng 800px, tiêu đề 28px, các nhóm cách nhau 40px. */
-export function SettingsPage({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
+export function SettingsPage({ title, subtitle, children, className, ...props }: ComponentProps<"div"> & { title: string; subtitle: string }) {
   return (
-    <div className="container-app pb-6 pt-4 sm:pb-8 sm:pt-12 lg:px-16!">
+    <div {...props} className={cn("container-app pb-6 pt-4 sm:pb-8 sm:pt-12 lg:px-16!", className)}>
       <div className="flex w-full max-w-[800px] flex-col gap-12">
         <header className="flex flex-col gap-2">
           <h1 data-profile-title className="text-heading-large font-display text-foreground">{title}</h1>
