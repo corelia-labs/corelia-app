@@ -45,7 +45,7 @@ it("renders ordered public attribution and labels without implicitly showing the
     { profile_id: "a", order: 0, role_label: "Lead" },
     { profile_id: "gone", order: 1 },
   ]);
-  expect([...container.querySelectorAll("a")].map(link => link.getAttribute("href"))).toEqual(["/instructors/a", "/instructors/b"]);
+  expect([...container.querySelectorAll("h3 a")].map(link => link.getAttribute("href"))).toEqual(["/instructors/a", "/instructors/b"]);
   expect(container.textContent).toContain("Lead");
   expect(container.textContent).toContain("Guest");
   expect(container.textContent).not.toContain("Person owner");
@@ -85,15 +85,21 @@ it("retains existing co-instructor visibility and new accepted co-instructors wi
     { id: "shown", name: "Shown", show_on_course_page: true },
     { id: "new", name: "New", show_on_course_page: true },
   ]);
-  expect([...container.querySelectorAll("a")].map(link => link.getAttribute("href"))).toEqual(["/instructors/shown", "/instructors/new"]);
+  expect([...container.querySelectorAll("h3 a")].map(link => link.getAttribute("href"))).toEqual(["/instructors/shown", "/instructors/new"]);
   expect(getPublicProfileById).not.toHaveBeenCalledWith("hidden");
 });
 
 it("links non-instructor attribution to its public handle and omits links without a handle", async () => {
   vi.mocked(getPublicProfileById).mockImplementation(async id => ({ ...person(id), role: "student", username: id === "a" ? "guest" : null }) as PublicProfile);
   const { container } = await mount([{ profile_id: "a", order: 0 }, { profile_id: "b", order: 1 }]);
-  expect([...container.querySelectorAll("a")].map(link => link.getAttribute("href"))).toEqual(["/guest"]);
+  expect([...container.querySelectorAll("h3 a")].map(link => link.getAttribute("href"))).toEqual(["/guest"]);
   expect(container.textContent).toContain("Person b");
+});
+
+it("links the avatar and the name to the public profile", async () => {
+  const { container } = await mount(undefined, undefined, { ...person("owner"), username: "owner" });
+  expect([...container.querySelectorAll("a")].map(link => link.getAttribute("href"))).toEqual(["/owner", "/owner"]);
+  expect(container.querySelector('a[aria-hidden="true"]')?.getAttribute("tabindex")).toBe("-1");
 });
 
 it("falls back to profile.website when instructor_website is blank", async () => {

@@ -7,8 +7,9 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { getCourseSupportedLocales } from "@/lib/courses";
 import type { Course, CourseLesson } from "@/types/courses";
 import type { ContentLocale } from "@/lib/locales";
-import type { AvatarConfig } from "../../../../shared/avatarConfig";
+import type { PublicProfile } from "@/types/database";
 import i18n from "@/i18n";
+import { instructorProfilePath } from "../utils/instructorProfilePath";
 
 function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -25,13 +26,7 @@ export function CourseLanguagePanel({
 }: {
   course: Course;
   lessons: CourseLesson[];
-  instructor?: {
-    id: string;
-    full_name: string | null;
-    avatar_url?: string | null;
-    avatar_seed?: string | null;
-    avatar_config?: AvatarConfig | null;
-  } | null;
+  instructor?: Pick<PublicProfile, "id" | "role" | "username" | "full_name" | "avatar_url" | "avatar_seed" | "avatar_config"> | null;
 }) {
   const { t } = useTranslation(["courses", "common"]);
   const translate = (key: string, options?: Record<string, unknown>) =>
@@ -51,6 +46,8 @@ export function CourseLanguagePanel({
         : updatedAt.toLocaleDateString(i18n.language, { month: "long", year: "numeric" })
       : null;
 
+  const instructorPath = instructorProfilePath(instructor);
+
   return (
     <SectionCard aria-labelledby="course-info-title">
       <SectionHeader
@@ -66,22 +63,30 @@ export function CourseLanguagePanel({
         </InfoRow>
         {instructor?.full_name ? (
           <InfoRow label={translate("detail.courseDetail.languagePanel.instructor")}>
-            <Link
-              to={`/instructors/${instructor.id}`}
-              className="flex items-center gap-2 hover:underline"
-            >
-              <UserAvatar
-                userId={instructor.id}
-                avatarUrl={instructor.avatar_url}
-                avatarSeed={instructor.avatar_seed}
-                avatarConfig={instructor.avatar_config}
-                alt={instructor.full_name}
-                fallback={instructor.full_name.charAt(0)}
-                size="Small"
-              />
-              <span className="min-w-0 flex-1 truncate">{instructor.full_name}</span>
-              <ArrowUpRight className="size-3 shrink-0 text-foreground-muted" aria-hidden />
-            </Link>
+            {(() => {
+              const identity = (
+                <>
+                  <UserAvatar
+                    userId={instructor.id}
+                    avatarUrl={instructor.avatar_url}
+                    avatarSeed={instructor.avatar_seed}
+                    avatarConfig={instructor.avatar_config}
+                    alt={instructor.full_name}
+                    fallback={instructor.full_name.charAt(0)}
+                    size="Small"
+                  />
+                  <span className="min-w-0 flex-1 truncate">{instructor.full_name}</span>
+                </>
+              );
+              return instructorPath ? (
+                <Link to={instructorPath} className="flex items-center gap-2 hover:underline">
+                  {identity}
+                  <ArrowUpRight className="size-3 shrink-0 text-foreground-muted" aria-hidden />
+                </Link>
+              ) : (
+                <div className="flex items-center gap-2">{identity}</div>
+              );
+            })()}
           </InfoRow>
         ) : null}
         {lastUpdatedLabel ? (

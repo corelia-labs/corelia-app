@@ -23,6 +23,7 @@ import type { CourseCoInstructorSnapshot } from "@/types/courses";
 import { UserAvatar } from "@/components/UserAvatar";
 import { Markdown } from "@/components/markdown/Markdown";
 import { normalizeProfileUrlKey } from "@/pages/users/user-profile/utils/profileDisplay";
+import { instructorProfilePath } from "../utils/instructorProfilePath";
 
 interface CourseInstructorSectionProps {
   profile?: PublicProfile | null;
@@ -133,6 +134,20 @@ function InstructorCard({
     courseCountLabel ? { key: "courses", icon: <Cards className="size-4 shrink-0 text-foreground-subtle" aria-hidden weight="duotone" />, text: courseCountLabel } : null,
   ].filter((row): row is NonNullable<typeof row> => row !== null);
 
+  const avatar = (
+    <UserAvatar
+      userId={userId}
+      avatarUrl={avatarUrl}
+      avatarSeed={avatarSeed}
+      avatarConfig={avatarConfig}
+      alt={name}
+      fallback={initials(name)}
+      className="size-full rounded-none after:rounded-none"
+      imageClassName="rounded-none"
+      fallbackClassName="rounded-none"
+    />
+  );
+
   return (
     <div className={CARD_FRAME}>
       {tagLabel ? (
@@ -141,17 +156,13 @@ function InstructorCard({
         </Badge>
       ) : null}
       <div className="aspect-[5/6] w-full shrink-0 overflow-hidden bg-surface-overlay sm:w-[200px]">
-        <UserAvatar
-          userId={userId}
-          avatarUrl={avatarUrl}
-          avatarSeed={avatarSeed}
-          avatarConfig={avatarConfig}
-          alt={name}
-          fallback={initials(name)}
-          className="size-full rounded-none after:rounded-none"
-          imageClassName="rounded-none"
-          fallbackClassName="rounded-none"
-        />
+        {profileLink ? (
+          <Link to={profileLink} tabIndex={-1} aria-hidden="true" className="block size-full transition-opacity hover:opacity-90">
+            {avatar}
+          </Link>
+        ) : (
+          avatar
+        )}
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col gap-6">
@@ -200,7 +211,7 @@ function InstructorCard({
             {statRows.map((row) => (
               <li
                 key={row.key}
-                className="flex items-center gap-2.5 px-3 py-2 text-body-medium leading-[1.4] text-foreground last:h-10 not-last:border-b not-last:border-stroke-divider dark:text-[var(--neutral-200)]"
+                className="flex items-center gap-2.5 px-3 py-2 text-body-medium leading-[1.4] text-foreground last:min-h-10 not-last:border-b not-last:border-stroke-divider dark:text-[var(--neutral-200)]"
               >
                 {row.icon}
                 <span className="min-w-0 flex-1">{row.text}</span>
@@ -267,7 +278,7 @@ export function CourseInstructorSection({
           meta={item.role_label} bio={person.instructor_bio?.trim() || person.bio?.trim()}
           courseCountLabel={courseCount && person.id === profile?.id ? translate("detail.courseDetail.instructorCourseCount", { count: courseCount }) : undefined}
           tagLabel={person.id === profile?.id ? translate("detail.courseDetail.mainInstructorTag") : undefined}
-          profileLink={person.role === "instructor" ? `/instructors/${person.id}` : person.username ? `/${encodeURIComponent(person.username)}` : undefined} />;
+          profileLink={instructorProfilePath(person)} />;
       })}
     </section>;
   }
@@ -304,7 +315,7 @@ export function CourseInstructorSection({
         meta={mainMeta}
         bio={mainBio}
         socialLinks={mainSocialLinks}
-        profileLink={`/instructors/${profile.id}`}
+        profileLink={instructorProfilePath(profile)}
         tagLabel={translate("detail.courseDetail.mainInstructorTag")}
         courseCountLabel={
           courseCount ? translate("detail.courseDetail.instructorCourseCount", { count: courseCount }) : undefined
@@ -334,7 +345,7 @@ export function CourseInstructorSection({
             meta={meta}
             bio={p.bio?.trim()}
             socialLinks={coSocialLinks}
-            profileLink={`/instructors/${p.id}`}
+            profileLink={instructorProfilePath(currentProfile)}
           />
         );
       })}

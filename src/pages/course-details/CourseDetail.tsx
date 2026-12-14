@@ -609,7 +609,7 @@ export default function CourseDetail() {
             <CourseLanguagePanel
               course={course}
               lessons={lessons}
-              instructor={instructorProfile}
+              instructor={course.instructors?.length === 0 ? null : instructorProfile}
             />
           </div>
           <div className="order-4 empty:hidden lg:order-none">
