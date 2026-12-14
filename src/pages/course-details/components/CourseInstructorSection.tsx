@@ -1,5 +1,8 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { skeletonRevealClass } from "@/components/loading/skeletonReveal";
+import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { getPublicProfileById } from "@/lib/profile";
 import { parseCourseInstructors } from "@/features/learning/courseInstructors";
@@ -27,6 +30,8 @@ interface CourseInstructorSectionProps {
   coInstructors?: CourseCoInstructorSnapshot[];
   /** Published courses of the main instructor, shown as a stat on the card. */
   courseCount?: number;
+  /** The course owner's profile is still loading. */
+  profileLoading?: boolean;
 }
 
 function initials(name: string | null): string {
@@ -75,6 +80,27 @@ function getSocialLabel(link: InstructorSocialLink): string {
   return PLATFORM_LABELS[link.platform] ?? "Link";
 }
 
+const CARD_FRAME = "relative flex flex-col gap-6 rounded-2xl bg-sidebar px-4 pb-6 pt-12 sm:flex-row sm:items-center sm:gap-8 sm:px-8 sm:py-6";
+
+/** Placeholder with the same geometry as InstructorCard. */
+function InstructorCardSkeleton({ label }: { label: string }) {
+  return (
+    <div role="status" aria-busy="true" className={cn(CARD_FRAME, skeletonRevealClass())}>
+      <span className="sr-only">{label}</span>
+      <Skeleton className="aspect-[5/6] w-full shrink-0 rounded-none sm:w-[200px]" />
+      <div className="flex min-w-0 flex-1 flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-[34px] w-2/3" />
+          <Skeleton className="h-5 w-full" />
+          <Skeleton className="h-5 w-full" />
+          <Skeleton className="h-5 w-3/4" />
+        </div>
+        <Skeleton className="h-10 w-full" />
+      </div>
+    </div>
+  );
+}
+
 function InstructorCard({
   userId,
   avatarUrl,
@@ -108,7 +134,7 @@ function InstructorCard({
   ].filter((row): row is NonNullable<typeof row> => row !== null);
 
   return (
-    <div className="relative flex flex-col gap-6 rounded-2xl bg-sidebar px-4 pb-6 pt-12 sm:flex-row sm:items-center sm:gap-8 sm:px-8 sm:py-6">
+    <div className={CARD_FRAME}>
       {tagLabel ? (
         <Badge size="xsmall" color="primary" className="absolute right-3 top-3 z-10">
           {tagLabel}
@@ -192,6 +218,7 @@ export function CourseInstructorSection({
   coInstructors,
   instructors,
   courseCount,
+  profileLoading,
 }: CourseInstructorSectionProps) {
   const { t } = useTranslation("courses");
   const translate = (key: string, options?: Record<string, unknown>) =>
@@ -229,7 +256,7 @@ export function CourseInstructorSection({
   if (attribution !== null) {
     if (attribution.length === 0) return null;
     return <section className="flex flex-col gap-6">
-      {attributionQuery.isPending ? <p role="status">{translate("learning.loading")}</p> : null}
+      {attributionQuery.isPending ? <InstructorCardSkeleton label={translate("learning.loading")} /> : null}
       {attributionQuery.isError ? <div role="alert"><p>{translate("learning.loadError")}</p><Button type="button" variant="cta" hierarchy="secondary" onClick={() => void attributionQuery.refetch()}>{translate("learning.retry")}</Button></div> : null}
       {attribution.map((item, index) => {
         const person = attributionQuery.data?.[index];
@@ -244,7 +271,7 @@ export function CourseInstructorSection({
       })}
     </section>;
   }
-  if (!profile) return null;
+  if (!profile) return profileLoading ? <InstructorCardSkeleton label={translate("learning.loading")} /> : null;
   const mainName = profile.full_name?.trim() || translate("detail.courseDetail.instructor.fallbackName");
   const mainMeta = [profile.instructor_headline, profile.instructor_organization]
     .filter(Boolean)

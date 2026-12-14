@@ -22,7 +22,8 @@ const person = (id: string) => ({ id, full_name: `Person ${id}`, role: "instruct
 async function mount(
   instructors?: CourseInstructorRef[],
   coInstructors?: CourseCoInstructorSnapshot[],
-  ownerProfile: PublicProfile = person("owner"),
+  ownerProfile: PublicProfile | null = person("owner"),
+  profileLoading = false,
 ) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const container = document.createElement("div");
@@ -30,7 +31,7 @@ async function mount(
   cleanups.push(() => { act(() => root.unmount()); client.clear(); });
   await act(async () => {
     root.render(<QueryClientProvider client={client}><MemoryRouter>
-      <CourseInstructorSection profile={ownerProfile} instructors={instructors} coInstructors={coInstructors} />
+      <CourseInstructorSection profile={ownerProfile} instructors={instructors} coInstructors={coInstructors} profileLoading={profileLoading} />
     </MemoryRouter></QueryClientProvider>);
   });
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
@@ -126,4 +127,15 @@ it("clamps instructor bio to 4 lines without rendering an inline toggle button",
   expect(bioWrapper.className).toContain("overflow-hidden");
   expect(bioWrapper.firstElementChild?.className).toContain("leading-[1.4]");
   expect(container.querySelector("button")).toBeNull();
+});
+
+it("holds the card's place with a skeleton while the profiles load", async () => {
+  vi.mocked(getPublicProfileById).mockReturnValueOnce(new Promise(() => {}));
+  const attributed = (await mount([{ profile_id: "a", order: 0 }])).container;
+  const owner = (await mount(undefined, undefined, null, true)).container;
+  for (const container of [attributed, owner]) {
+    const status = container.querySelector('[role="status"][aria-busy="true"]');
+    expect(status?.textContent).toBe("learning.loading");
+    expect(status?.querySelector('[data-slot="skeleton"]')).not.toBeNull();
+  }
 });

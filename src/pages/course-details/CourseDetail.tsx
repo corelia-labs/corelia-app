@@ -299,7 +299,7 @@ export default function CourseDetail() {
     count: contentLessons.length,
   });
 
-  const { profile: instructorProfile } = useInstructorProfile(courseLoad.course?.instructor_id);
+  const { profile: instructorProfile, loading: instructorLoading } = useInstructorProfile(courseLoad.course?.instructor_id);
   const { data: instructorCourses } = useQuery(
     instructorCoursesQueryOptions(courseLoad.course?.instructor_id, i18n.language),
   );
@@ -568,9 +568,10 @@ export default function CourseDetail() {
             </Tabs.Panel>
 
             <Tabs.Panel value="instructor" className="mt-8 flex flex-col gap-8">
-              {instructorProfile || course.instructors !== undefined ? (
+              {instructorProfile || instructorLoading || course.instructors !== undefined ? (
                 <CourseInstructorSection
                   profile={instructorProfile}
+                  profileLoading={instructorLoading}
                   coInstructors={course.co_instructors ?? []}
                   instructors={course.instructors}
                   courseCount={instructorCourses?.length}
