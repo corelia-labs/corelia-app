@@ -11,6 +11,7 @@ import { ContestDetailLoadingCard } from "@/pages/hackathon-detail/components/Co
 import { HomePageSkeleton } from "@/pages/home/HomePageSkeleton";
 import { InstructorCoursesSkeleton } from "@/pages/instructor/InstructorCoursesSkeleton";
 import { OCIDRedirectLoading } from "@/pages/OCIDRedirectLoading";
+import { SettingsPageSkeleton } from "@/pages/account/SettingsPageSkeleton";
 import { ProjectDetailSkeleton } from "@/pages/projects/ProjectDetailSkeleton";
 
 type RoutePlaceholderProps = {
@@ -46,7 +47,9 @@ export function RoutePlaceholder({ pathname, withLayoutChrome = true }: RoutePla
   //   return withLayoutChrome ? <AccountChromeSkeleton>{page}</AccountChromeSkeleton> : page;
   // }
   const page =
-    path === "/instructor/courses" ? <InstructorCoursesSkeleton /> : <RouteSkeleton variant={variant} />;
+    path === "/instructor/courses" ? <InstructorCoursesSkeleton />
+    : path === "/account/settings" ? <SettingsPageSkeleton />
+    : <RouteSkeleton variant={variant} />;
   return withLayoutChrome && isWorkspacePath(path) ? <WorkspaceChromeSkeleton>{page}</WorkspaceChromeSkeleton> : page;
 }
 

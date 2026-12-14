@@ -21,7 +21,7 @@ import { TimeZoneSettingsCard } from "./TimeZoneSettingsCard";
 import { SettingsPage, SettingsRow, SettingsSection } from "./SettingsLayout";
 import { UsernameSettingsRow } from "./UsernameSettingsRow";
 import { QueryErrorState } from "@/components/QueryErrorState";
-import { RouteSkeleton } from "@/components/loading/RouteSkeleton";
+import { SettingsAccountSkeleton } from "./SettingsPageSkeleton";
 import { ChangePasswordCard } from "./ChangePasswordCard";
 import { ConnectedAccountsCard } from "./ConnectedAccountsCard";
 import ConnectOCIDCard from "./ConnectOCIDCard";
@@ -113,7 +113,7 @@ function AccountSettingsSection() {
         </>
       ) : user ? (
         profileLoading ? (
-          <RouteSkeleton variant="form" bare />
+          <SettingsAccountSkeleton />
         ) : (
           <QueryErrorState message={t("profile.errors.loadFailed")} onRetry={() => void refreshProfile(user).catch(() => undefined)} />
         )
