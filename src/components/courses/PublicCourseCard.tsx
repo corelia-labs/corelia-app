@@ -74,11 +74,11 @@ export function PublicCourseCard({ course, progress, participantPreview, variant
                 )}
               />
             </div>
-            <ParticipantSummary
+            {/* <ParticipantSummary
               className="mt-4"
               count={participantPreview.count}
               participants={participantPreview.participants}
-            />
+            /> */}
             {/* summary={tCommon("home.meta.learners", {
                 displayCount: formatCompactParticipantCount(participantPreview.count),
               })} */}
