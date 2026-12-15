@@ -244,6 +244,10 @@ const InstructorDetail = () => {
                 <PublicCourseCard
                   key={course.id}
                   course={course}
+                  showLevel
+                  showDuration
+                  showDescription
+                  showParticipants
                   participantPreview={participantPreviewByCourse.get(course.id)!}
                 />
               ))}

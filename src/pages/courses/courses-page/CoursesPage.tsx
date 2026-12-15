@@ -166,8 +166,9 @@ export default function CoursesPage() {
           course={course}
           progress={progressByCourse.get(course.id)}
           participantPreview={participantPreviewByCourse.get(course.id)!}
-          variant="catalog"
           lessonCount={lessonCounts.get(course.id)}
+          showLevel
+          showDuration
         />
       ))}
     </div>

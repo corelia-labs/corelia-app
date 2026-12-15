@@ -16,7 +16,7 @@ const COVER = 'viewBox="0 0 320 180"';
 const base = { id: "c1", slug: "c1", title: "T", level: "beginner", total_duration_seconds: 0, thumbnail_url: "" } as unknown as Course;
 const render = (course: Course) => renderToStaticMarkup(
   <MemoryRouter><TooltipProvider>
-    <PublicCourseCard course={course} participantPreview={{ count: 0, participants: [] }} variant="catalog" lessonCount={1} />
+    <PublicCourseCard course={course} participantPreview={{ count: 0, participants: [] }} lessonCount={1} />
   </TooltipProvider></MemoryRouter>,
 );
 

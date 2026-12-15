@@ -84,8 +84,9 @@ export function UserProfileCoursesSection({
           <PublicCourseCard
             key={c.id}
             course={c}
-            variant="catalog"
             lessonCount={lessonCounts?.get(c.id)}
+            showLevel
+            showDuration
             participantPreview={participantPreviewByCourse.get(c.id)!}
           />
         ))}

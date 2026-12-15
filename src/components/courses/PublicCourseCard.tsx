@@ -1,118 +1,145 @@
 import { useState } from "react";
 import { optimizedImageSrcSet, optimizedImageUrl } from "@/lib/imageUrl";
 import { Link } from "react-router";
-import { ArrowRight } from "lucide-react";
 import { BookOpen, FileText, TimerIcon } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
-import { ParticipantSummary } from "@/components/participants/ParticipantSummary";
 import { AiCourseCover } from "@/components/courses/AiCourseCover";
 import { CourseBadge } from "@/components/courses/CourseBadge";
+import { ParticipantSummary } from "@/components/participants/ParticipantSummary";
 import { Timestamp } from "@/components/ui/timestamp";
+import { ProgressBar } from "@/components/ui/progress";
 import {
   formatCompactParticipantCount,
   type ParticipantPreviewData,
 } from "@/components/participants/participantPreview";
-import { cn } from "@/lib/utils";
 import { formatDuration, getCourseLevelLabel, type Course } from "@/types/courses";
 
-export function PublicCourseCard({ course, progress, participantPreview, variant = "default", lessonCount }: {
-  course: Course;
-  progress?: { enrolled: boolean; percent: number; completed: boolean };
-  participantPreview: ParticipantPreviewData;
-  variant?: "default" | "catalog";
+type CourseCardData = Pick<Course, "id" | "title" | "level" | "thumbnail_url" | "total_duration_seconds"> &
+  Partial<Pick<Course, "slug" | "course_type" | "short_description">>;
+
+type PublicCourseCardProps = {
+  course: CourseCardData;
+  /** Link đích. Mặc định là trang khóa học. */
+  href?: string;
+  /** Số bài. Chỉ hiện khi được truyền vào. */
   lessonCount?: number;
-}) {
-  const { t } = useTranslation("courses");
+  /** Thời gian còn lại (giây). Chỉ hiện khi showRemainingTime = true. */
+  remainingDurationSeconds?: number | null;
+  /** Mặc định false. Bật để hiện thời gian còn lại thay cho thời lượng tổng. */
+  showRemainingTime?: boolean;
+  /** Mặc định false. Hiện cấp độ. */
+  showLevel?: boolean;
+  /** Mặc định false. Hiện thời lượng tổng. */
+  showDuration?: boolean;
+  /** Mặc định false. Hiện mô tả ngắn. */
+  showDescription?: boolean;
+  /** Mặc định false. Hiện người học. */
+  showParticipants?: boolean;
+  participantPreview?: ParticipantPreviewData;
+  /** Mặc định false. Hiện thanh tiến độ khi người dùng đã ghi danh. */
+  showProgress?: boolean;
+  progress?: { enrolled: boolean; percent: number; completed: boolean };
+};
+
+export function PublicCourseCard({
+  course,
+  href,
+  lessonCount,
+  remainingDurationSeconds,
+  showRemainingTime = false,
+  showLevel = false,
+  showDuration = false,
+  showDescription = false,
+  showParticipants = false,
+  participantPreview,
+  showProgress = false,
+  progress,
+}: PublicCourseCardProps) {
   const { t: tCommon } = useTranslation("common");
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const percent = Math.max(0, Math.min(100, progress?.percent ?? 0));
+
+  const formatRemaining = (seconds: number) => {
+    const totalMinutes = Math.ceil(seconds / 60);
+    return tCommon("home.meta.remainingDuration", {
+      hours: Math.floor(totalMinutes / 60),
+      minutes: totalMinutes % 60,
+    });
+  };
+
+  const hasDateInfo = showLevel || lessonCount !== undefined;
+  const dateSlot = hasDateInfo ? (
+    <span className="flex items-center gap-2">
+      {showLevel ? <CourseBadge>{getCourseLevelLabel(course.level)}</CourseBadge> : null}
+      {lessonCount !== undefined ? (
+        <span className="flex items-center gap-1 whitespace-nowrap">
+          <FileText className="size-4" aria-hidden weight="duotone" />
+          {tCommon("home.meta.lessonCount", { count: lessonCount })}
+        </span>
+      ) : null}
+    </span>
+  ) : null;
+
+  const timeSlot =
+    showRemainingTime && typeof remainingDurationSeconds === "number" ? (
+      <span className="flex items-center gap-1 whitespace-nowrap">
+        <TimerIcon className="size-4" aria-hidden weight="duotone" />
+        {formatRemaining(remainingDurationSeconds)}
+      </span>
+    ) : showDuration ? (
+      <span className="flex items-center gap-1 whitespace-nowrap">
+        <TimerIcon className="size-4" aria-hidden weight="duotone" />
+        {formatDuration(Number(course.total_duration_seconds) || 0)}
+      </span>
+    ) : null;
+
   return (
     <Link
-      to={`/courses/${course.slug || course.id}`}
-      className={cn(
-        "motion-hover-card flex min-w-0 flex-col overflow-hidden focus-visible:outline-primary",
-        variant === "catalog"
-          ? "rounded-xl"
-          : "rounded-2xl border border-border-subtle bg-surface-base",
-      )}
+      to={href ?? `/courses/${course.slug || course.id}`}
+      className="motion-hover-card flex min-w-0 flex-col overflow-hidden rounded-xl focus-visible:outline-primary"
     >
-      <div
-        className={cn(
-          "relative aspect-video overflow-hidden bg-surface-raised",
-          variant === "catalog" && "rounded-lg border border-border",
-        )}
-      >
+      <div className="relative aspect-video overflow-hidden rounded-xl border border-border bg-surface-raised">
         {course.course_type === "ai_generated"
           ? <AiCourseCover seed={course.id} className="absolute inset-0 size-full" />
           : <div className="absolute inset-0 flex items-center justify-center"><BookOpen className="size-10 text-foreground-muted" aria-hidden weight="duotone" /></div>}
         {course.thumbnail_url && failedImage !== course.thumbnail_url ? <img src={optimizedImageUrl(course.thumbnail_url, { width: 400 })} srcSet={optimizedImageSrcSet(course.thumbnail_url, 400)} decoding="async" alt="" loading="lazy" onError={() => setFailedImage(course.thumbnail_url ?? null)} className="relative size-full object-cover" /> : null}
       </div>
-      <div className={variant === "catalog" ? "flex flex-1 flex-col p-4" : "flex flex-1 flex-col gap-3 p-5 sm:p-6"}>
-        {variant === "catalog" ? (
-          <>
-            <div className="space-y-2">
-              <h3 className="line-clamp-1 text-heading-medium font-display">{course.title}</h3>
-              <Timestamp
-                type="full"
-                className="min-h-5"
-                date={(
-                  <span className="inline-flex items-center gap-2">
-                    <CourseBadge>{getCourseLevelLabel(course.level)}</CourseBadge>
-                    {lessonCount !== undefined ? (
-                      <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                        <FileText className="size-4" aria-hidden weight="duotone" />
-                        {tCommon("home.meta.lessonCount", { count: lessonCount })}
-                      </span>
-                    ) : null}
-                  </span>
-                )}
-                time={(
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                    <TimerIcon className="size-4" aria-hidden weight="duotone" />
-                    {formatDuration(Number(course.total_duration_seconds) || 0)}
-                  </span>
-                )}
-              />
+      <div className="flex flex-1 flex-col px-md py-xl">
+        <div className="space-y-2">
+          <h3 className="line-clamp-1 text-heading-medium font-display">{course.title}</h3>
+          {showDescription && course.short_description ? (
+            <p className="line-clamp-3 text-sm leading-6 text-foreground-muted">{course.short_description}</p>
+          ) : null}
+          {dateSlot || timeSlot ? (
+            <Timestamp type="full" className="flex min-h-5" date={dateSlot} time={timeSlot} />
+          ) : null}
+        </div>
+        {showParticipants && participantPreview ? (
+          <ParticipantSummary
+            className="mt-4"
+            count={participantPreview.count}
+            participants={participantPreview.participants}
+            summary={tCommon("home.meta.learners", {
+              displayCount: formatCompactParticipantCount(participantPreview.count),
+            })}
+          />
+        ) : null}
+        {showProgress && progress?.enrolled ? (
+          <div className="mt-4">
+            <div className="flex items-center gap-2 text-sm text-foreground">
+              <div className="flex min-w-0 flex-1 items-center">
+                <ProgressBar
+                  aria-label={tCommon("home.sections.progress")}
+                  className="h-2 w-full"
+                  label={false}
+                  progress={percent}
+                  theme="Neutral"
+                />
+              </div>
+              <span className="shrink-0">{percent}%</span>
             </div>
-            {/* <ParticipantSummary
-              className="mt-4"
-              count={participantPreview.count}
-              participants={participantPreview.participants}
-            /> */}
-            {/* summary={tCommon("home.meta.learners", {
-                displayCount: formatCompactParticipantCount(participantPreview.count),
-              })} */}
-          </>
-        ) : (
-          <>
-            <div className="flex flex-wrap items-center gap-2 self-start">
-              <CourseBadge>{getCourseLevelLabel(course.level)}</CourseBadge>
-            </div>
-            <h3 className="line-clamp-2 min-h-12 text-heading-medium font-display">{course.title}</h3>
-            {course.short_description ? <p className="line-clamp-3 text-sm leading-6 text-foreground-muted">{course.short_description}</p> : null}
-            <Timestamp
-              type="time-only"
-              className="mt-auto flex-wrap gap-2 pt-2"
-              time={(
-                <span className="inline-flex items-center gap-1 whitespace-nowrap">
-                  <TimerIcon className="size-4" aria-hidden weight="duotone" />
-                  {formatDuration(Number(course.total_duration_seconds) || 0)}
-                </span>
-              )}
-            />
-            <ParticipantSummary
-              count={participantPreview.count}
-              participants={participantPreview.participants}
-              summary={tCommon("home.meta.learners", {
-                displayCount: formatCompactParticipantCount(participantPreview.count),
-              })}
-            />
-          </>
-        )}
-        {variant !== "catalog" && progress?.enrolled ? <div className="space-y-2 border-t border-border-subtle pt-3">
-          <div className="h-1 overflow-hidden rounded-full bg-surface-raised" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={course.title}><div className="h-full bg-primary" style={{width: `${percent}%`}} /></div>
-          <span className="flex items-center justify-between gap-2 text-sm font-medium text-primary">{t(progress.completed ? "catalog.card.completed" : percent > 0 ? "catalog.card.continueLearning" : "catalog.card.startLearning")}<ArrowRight className="size-4 shrink-0" aria-hidden /></span>
-        </div> : null}
+          </div>
+        ) : null}
       </div>
     </Link>
   );
