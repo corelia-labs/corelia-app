@@ -24,6 +24,6 @@ export function NotificationBell() {
         {unread > 0 && <Badge size="xsmall" color="error" variant="filled" className="absolute -right-2 -top-2">{unread > 99 ? "99+" : unread}</Badge>}
       </span>
     </button>} />
-    <DropdownMenuContent className="w-120 max-w-[calc(100vw-2rem)] overflow-hidden rounded-3xl border-dropdown-container-border bg-dropdown-surface p-2 shadow-sm" align="end"><NotificationInbox compact onNavigate={() => setOpen(false)} onViewAll={() => { setOpen(false); setDrawerOpen(true); }} /></DropdownMenuContent>
+    <DropdownMenuContent className="w-120 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border-dropdown-container-border bg-dropdown-surface p-2 shadow-sm" align="end"><NotificationInbox compact onNavigate={() => setOpen(false)} onViewAll={() => { setOpen(false); setDrawerOpen(true); }} /></DropdownMenuContent>
   </DropdownMenu><NotificationDrawer open={drawerOpen} onOpenChange={setDrawerOpen} /></>;
 }

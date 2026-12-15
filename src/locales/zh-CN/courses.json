@@ -213,6 +213,16 @@
         "title": "提供方",
         "websiteLabel": "访问网站"
       },
+      "tabs": {
+        "overview": "概览",
+        "instructor": "讲师",
+        "similar": "相似课程"
+      },
+      "otherCoursesByInstructor": "该讲师的其他课程",
+      "mainInstructorTag": "主讲师",
+      "instructorCourseCount": "{{count}} 门课程",
+      "similarEmpty": "暂无相似课程。",
+      "previewCourse": "预览课程",
       "stats": {
         "duration": "总时长",
         "curriculum": "课程大纲",
@@ -224,7 +234,10 @@
         "contentFallbackNotice": "本课程内容以{{content}}显示（根据课程语言配置）。"
       },
       "languagePanel": {
-        "title": "语言与字幕"
+        "title": "更多信息",
+        "supportedLanguages": "支持的语言",
+        "instructor": "课程讲师",
+        "lastUpdated": "最后更新"
       },
       "completion": {
         "hasFinalAssignment": "设有待审核的结业作业",
@@ -270,6 +283,7 @@
     },
     "accessPanel": {
       "ready": "准备学习",
+      "aboutCourse": "关于本课程",
       "enterToLearn": "打开学习页面即可观看视频、保存进度并追踪您的完成历程。",
       "currentProgress": "当前进度",
       "nextLessonLabel": "下一课时：{{title}}",
@@ -277,7 +291,7 @@
       "contentComingSoon": "课程内容后续将会更新。",
       "freeEnrollCopy": "免费报名即可开始学习，并在各设备间同步进度。",
       "processing": "处理中...",
-      "enrollAndEnter": "报名并开始"
+      "enrollAndEnter": "加入课程"
     },
     "loadingCourse": "正在加载课程详情...",
     "notFound": "未找到课程。",

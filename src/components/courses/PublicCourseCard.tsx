@@ -5,7 +5,6 @@ import { ArrowRight } from "lucide-react";
 import { BookOpen, FileText, TimerIcon } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { ParticipantSummary } from "@/components/participants/ParticipantSummary";
-import { AiCourseBadge } from "@/components/courses/AiCourseBadge";
 import { AiCourseCover } from "@/components/courses/AiCourseCover";
 import { CourseBadge } from "@/components/courses/CourseBadge";
 import { Timestamp } from "@/components/ui/timestamp";
@@ -59,7 +58,6 @@ export function PublicCourseCard({ course, progress, participantPreview, variant
                 date={(
                   <span className="inline-flex items-center gap-2">
                     <CourseBadge>{getCourseLevelLabel(course.level)}</CourseBadge>
-                    <AiCourseBadge course={course} />
                     {lessonCount !== undefined ? (
                       <span className="inline-flex items-center gap-1 whitespace-nowrap">
                         <FileText className="size-4" aria-hidden weight="duotone" />
@@ -76,11 +74,11 @@ export function PublicCourseCard({ course, progress, participantPreview, variant
                 )}
               />
             </div>
-            <ParticipantSummary
+            {/* <ParticipantSummary
               className="mt-4"
               count={participantPreview.count}
               participants={participantPreview.participants}
-            />
+            /> */}
             {/* summary={tCommon("home.meta.learners", {
                 displayCount: formatCompactParticipantCount(participantPreview.count),
               })} */}
@@ -89,7 +87,6 @@ export function PublicCourseCard({ course, progress, participantPreview, variant
           <>
             <div className="flex flex-wrap items-center gap-2 self-start">
               <CourseBadge>{getCourseLevelLabel(course.level)}</CourseBadge>
-              <AiCourseBadge course={course} />
             </div>
             <h3 className="line-clamp-2 min-h-12 text-heading-medium font-display">{course.title}</h3>
             {course.short_description ? <p className="line-clamp-3 text-sm leading-6 text-foreground-muted">{course.short_description}</p> : null}

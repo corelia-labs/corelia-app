@@ -11,15 +11,22 @@ export function ProjectDetailSkeleton() {
       aria-busy="true"
     >
       <span className="sr-only">Loading</span>
-      <Skeleton className="mb-4 h-8 w-40" />
-      <Skeleton className="h-72 w-full rounded-lg" />
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="space-y-4">
-          <Skeleton className="h-8 w-2/3" />
-          <Skeleton className="h-5 w-48" />
-          <Skeleton className="h-24 w-full" />
+      <Skeleton className="mb-6 h-8 w-40" />
+      <div className="flex flex-col gap-5 border-b border-border-subtle pb-8 sm:flex-row sm:items-start">
+        <Skeleton className="size-24 shrink-0 rounded-xl" />
+        <div className="min-w-0 flex-1">
+          <Skeleton className="mt-2 h-[43px] w-2/3" />
+          <Skeleton className="mt-3 h-[18px] w-full max-w-3xl" />
         </div>
-        <Skeleton className="h-72 w-full rounded-lg" />
+      </div>
+      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="min-w-0">
+          <div className="mb-6 flex h-[45px] items-center border-b border-border-subtle">
+            <Skeleton className="h-4 w-16" />
+          </div>
+          <Skeleton className="h-64 w-full rounded-2xl" />
+        </div>
+        <Skeleton className="h-64 w-full rounded-2xl" />
       </div>
     </div>
   );

@@ -104,7 +104,7 @@ export function ProjectSaveBlock({
     <span className="inline-flex shrink-0 items-center gap-2">
       <PhosphorBookmark
         className={cn(
-          "size-5 shrink-0 cursor-pointer text-foreground focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+          "size-5 shrink-0 cursor-pointer text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
           !currentSaved && "hover:text-foreground-muted",
           currentSaved && "fill-current text-primary [&>path:first-child]:opacity-100",
         )}

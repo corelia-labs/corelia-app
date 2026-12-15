@@ -22,7 +22,8 @@ const person = (id: string) => ({ id, full_name: `Person ${id}`, role: "instruct
 async function mount(
   instructors?: CourseInstructorRef[],
   coInstructors?: CourseCoInstructorSnapshot[],
-  ownerProfile: PublicProfile = person("owner"),
+  ownerProfile: PublicProfile | null = person("owner"),
+  profileLoading = false,
 ) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const container = document.createElement("div");
@@ -30,7 +31,7 @@ async function mount(
   cleanups.push(() => { act(() => root.unmount()); client.clear(); });
   await act(async () => {
     root.render(<QueryClientProvider client={client}><MemoryRouter>
-      <CourseInstructorSection profile={ownerProfile} instructors={instructors} coInstructors={coInstructors} />
+      <CourseInstructorSection profile={ownerProfile} instructors={instructors} coInstructors={coInstructors} profileLoading={profileLoading} />
     </MemoryRouter></QueryClientProvider>);
   });
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
@@ -44,7 +45,7 @@ it("renders ordered public attribution and labels without implicitly showing the
     { profile_id: "a", order: 0, role_label: "Lead" },
     { profile_id: "gone", order: 1 },
   ]);
-  expect([...container.querySelectorAll("a")].map(link => link.getAttribute("href"))).toEqual(["/instructors/a", "/instructors/b"]);
+  expect([...container.querySelectorAll("h3 a")].map(link => link.getAttribute("href"))).toEqual(["/instructors/a", "/instructors/b"]);
   expect(container.textContent).toContain("Lead");
   expect(container.textContent).toContain("Guest");
   expect(container.textContent).not.toContain("Person owner");
@@ -84,15 +85,21 @@ it("retains existing co-instructor visibility and new accepted co-instructors wi
     { id: "shown", name: "Shown", show_on_course_page: true },
     { id: "new", name: "New", show_on_course_page: true },
   ]);
-  expect([...container.querySelectorAll("a")].map(link => link.getAttribute("href"))).toEqual(["/instructors/shown", "/instructors/new"]);
+  expect([...container.querySelectorAll("h3 a")].map(link => link.getAttribute("href"))).toEqual(["/instructors/shown", "/instructors/new"]);
   expect(getPublicProfileById).not.toHaveBeenCalledWith("hidden");
 });
 
 it("links non-instructor attribution to its public handle and omits links without a handle", async () => {
   vi.mocked(getPublicProfileById).mockImplementation(async id => ({ ...person(id), role: "student", username: id === "a" ? "guest" : null }) as PublicProfile);
   const { container } = await mount([{ profile_id: "a", order: 0 }, { profile_id: "b", order: 1 }]);
-  expect([...container.querySelectorAll("a")].map(link => link.getAttribute("href"))).toEqual(["/guest"]);
+  expect([...container.querySelectorAll("h3 a")].map(link => link.getAttribute("href"))).toEqual(["/guest"]);
   expect(container.textContent).toContain("Person b");
+});
+
+it("links the avatar and the name to the public profile", async () => {
+  const { container } = await mount(undefined, undefined, { ...person("owner"), username: "owner" });
+  expect([...container.querySelectorAll("a")].map(link => link.getAttribute("href"))).toEqual(["/owner", "/owner"]);
+  expect(container.querySelector('a[aria-hidden="true"]')?.getAttribute("tabindex")).toBe("-1");
 });
 
 it("falls back to profile.website when instructor_website is blank", async () => {
@@ -124,6 +131,17 @@ it("clamps instructor bio to 4 lines without rendering an inline toggle button",
   const bioWrapper = container.querySelector<HTMLElement>('[data-slot="instructor-bio"]')!;
   expect(bioWrapper.className).toContain("line-clamp-4");
   expect(bioWrapper.className).toContain("overflow-hidden");
-  expect(bioWrapper.firstElementChild?.className).toContain("leading-relaxed");
+  expect(bioWrapper.firstElementChild?.className).toContain("leading-[1.4]");
   expect(container.querySelector("button")).toBeNull();
+});
+
+it("holds the card's place with a skeleton while the profiles load", async () => {
+  vi.mocked(getPublicProfileById).mockReturnValueOnce(new Promise(() => {}));
+  const attributed = (await mount([{ profile_id: "a", order: 0 }])).container;
+  const owner = (await mount(undefined, undefined, null, true)).container;
+  for (const container of [attributed, owner]) {
+    const status = container.querySelector('[role="status"][aria-busy="true"]');
+    expect(status?.textContent).toBe("learning.loading");
+    expect(status?.querySelector('[data-slot="skeleton"]')).not.toBeNull();
+  }
 });

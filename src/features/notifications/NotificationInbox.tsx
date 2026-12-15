@@ -56,7 +56,7 @@ function payloadInternalPath(
 }
 
 function InboxScroller({ compact, drawer, contentClassName, children }: { compact: boolean; drawer: boolean; contentClassName?: string; children: ReactNode }) {
-  if (compact) return <ScrollArea className="max-h-[21.5625rem]" viewportClassName="max-h-[inherit]" contentClassName={contentClassName}>{children}</ScrollArea>;
+  if (compact) return <ScrollArea className="max-h-[21.5625rem]" viewportRender={<div tabIndex={-1} />} viewportClassName="max-h-[inherit]" contentClassName={contentClassName}>{children}</ScrollArea>;
   return <div className={drawer ? undefined : "py-4"}>{children}</div>;
 }
 
@@ -271,7 +271,7 @@ export function NotificationInbox({ compact = false, drawer = false, onNavigate,
                 return (
                   <li
                     key={n.id}
-                    className={cn("relative", compact && "flex items-start rounded-sm hover:bg-dropdown-hover", drawer && "flex flex-col gap-2.5")}
+                    className={cn("relative", compact && "flex items-start rounded-md hover:bg-dropdown-hover", drawer && "flex flex-col gap-2.5")}
                     onClickCapture={event => { if (!n.group_key && (event.target as HTMLElement).closest("a")) markRead(n.id); }}
                   >
                     {compact

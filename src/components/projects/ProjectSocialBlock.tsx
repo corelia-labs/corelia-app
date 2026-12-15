@@ -83,7 +83,7 @@ export function ProjectSocialBlock({
         <div className={cn("inline-flex items-center gap-2", hearted && "text-rose-600")}>
           <PhosphorHeart
             className={cn(
-              "size-5 cursor-pointer focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+              "size-5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
               !hearted && "hover:text-foreground-muted",
               hearted && "fill-current [&>path:first-child]:opacity-100",
             )}

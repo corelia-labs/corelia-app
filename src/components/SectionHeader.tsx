@@ -1,7 +1,17 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
+
+/** Khung thẻ có viền cho một nhóm nội dung ở cột bên. */
+export function SectionCard({ className, ...props }: ComponentProps<"section">) {
+  return (
+    <section
+      className={cn("flex flex-col gap-2.5 rounded-2xl border border-border px-4 pb-4 pt-3", className)}
+      {...props}
+    />
+  );
+}
 
 /** Tiêu đề nhóm: tiêu đề (kèm icon nếu có), hành động bên phải và đường kẻ. */
 export function SectionHeader({

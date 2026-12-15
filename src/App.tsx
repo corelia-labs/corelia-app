@@ -1,3 +1,4 @@
+import { SettingsPageSkeleton } from "@/pages/account/SettingsPageSkeleton";
 import { Suspense, lazy, useEffect, useLayoutEffect, useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { LoadingBar } from "@/components/ui/LoadingBar";
@@ -164,6 +165,7 @@ const HomeFallback = () => <InitialLoadFallback><HomePageSkeleton /></InitialLoa
 const ListFallback = () => <InitialLoadFallback><RouteSkeleton variant="list" /></InitialLoadFallback>;
 const DetailFallback = () => <InitialLoadFallback><RouteSkeleton variant="detail" /></InitialLoadFallback>;
 const FormFallback = () => <InitialLoadFallback><RouteSkeleton variant="form" /></InitialLoadFallback>;
+const SettingsFallback = () => <InitialLoadFallback><SettingsPageSkeleton /></InitialLoadFallback>;
 const TableFallback = () => <InitialLoadFallback><RouteSkeleton variant="table" /></InitialLoadFallback>;
 // TODO(legacy-account): Chỉ dùng cho layout <Account /> cũ.
 // const AccountFormFallback = () => <InitialLoadFallback><RouteSkeleton variant="form" bare /></InitialLoadFallback>;
@@ -586,7 +588,7 @@ function ApplicationRoutes() {
                 path="account/settings"
                 element={
                   <RequireAuth>
-                    <Suspense fallback={<FormFallback />}>
+                    <Suspense fallback={<SettingsFallback />}>
                       <AccountSettingsRoute />
                     </Suspense>
                   </RequireAuth>

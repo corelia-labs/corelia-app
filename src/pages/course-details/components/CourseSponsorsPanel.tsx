@@ -1,4 +1,6 @@
 import { Globe } from "lucide-react";
+import { Medal } from "@phosphor-icons/react";
+import { SectionCard, SectionHeader } from "@/components/SectionHeader";
 import { optimizedImageSrcSet, optimizedImageUrl } from "@/lib/imageUrl";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
@@ -44,12 +46,15 @@ export function CourseSponsorsPanel({
   if (visible.length === 0) return null;
 
   return (
-    <section>
-      <p className="text-xs font-semibold uppercase tracking-widest text-foreground-muted">
-        {translate("detail.courseDetail.sponsors.title")}
-      </p>
+    <SectionCard aria-labelledby="course-sponsors-title">
+      <SectionHeader
+        className="gap-2"
+        titleId="course-sponsors-title"
+        icon={<Medal className="size-5 shrink-0 text-foreground-muted" weight="duotone" aria-hidden />}
+        title={translate("detail.courseDetail.sponsors.title")}
+      />
 
-      <div className="mt-3 space-y-3">
+      <div className="flex flex-col gap-3">
         {visible.map((s) => {
           const website = isValidHttpUrl(s.website) ? String(s.website) : null;
           const hasDescription = Boolean(s.description && s.description.trim());
@@ -58,7 +63,7 @@ export function CourseSponsorsPanel({
           return (
             <div
               key={s.id}
-              className="rounded-2xl border border-border-subtle bg-surface-base shadow-card overflow-hidden"
+              className="overflow-hidden rounded-xl border border-border-subtle"
             >
               {/* Logo strip */}
               <div className="flex items-center justify-center bg-surface-raised px-4 py-5 border-b border-border-subtle">
@@ -105,6 +110,6 @@ export function CourseSponsorsPanel({
           );
         })}
       </div>
-    </section>
+    </SectionCard>
   );
 }

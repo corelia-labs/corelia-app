@@ -213,6 +213,16 @@
         "title": "제공",
         "websiteLabel": "웹사이트 방문"
       },
+      "tabs": {
+        "overview": "개요",
+        "instructor": "강사",
+        "similar": "비슷한 강의"
+      },
+      "otherCoursesByInstructor": "이 강사의 다른 강의",
+      "mainInstructorTag": "대표 강사",
+      "instructorCourseCount": "강의 {{count}}개",
+      "similarEmpty": "비슷한 강의가 아직 없습니다.",
+      "previewCourse": "강의 미리보기",
       "stats": {
         "duration": "총 시간",
         "curriculum": "커리큘럼",
@@ -224,7 +234,10 @@
         "contentFallbackNotice": "이 강의 콘텐츠는 {{content}}(으)로 표시됩니다 (강의 언어 설정 기준)."
       },
       "languagePanel": {
-        "title": "언어 및 자막"
+        "title": "추가 정보",
+        "supportedLanguages": "지원 언어",
+        "instructor": "강의 강사",
+        "lastUpdated": "최근 업데이트"
       },
       "completion": {
         "hasFinalAssignment": "검토용 최종 과제가 있습니다",
@@ -270,6 +283,7 @@
     },
     "accessPanel": {
       "ready": "학습 준비 완료",
+      "aboutCourse": "강의 소개",
       "enterToLearn": "학습 페이지를 열어 영상을 시청하고 진도를 저장하며 수료 과정을 확인하세요.",
       "currentProgress": "현재 진도",
       "nextLessonLabel": "다음 레슨: {{title}}",
@@ -277,7 +291,7 @@
       "contentComingSoon": "강의 콘텐츠는 추후 업데이트됩니다.",
       "freeEnrollCopy": "무료로 수강 신청하여 학습을 시작하고 기기 간 진도를 동기화하세요.",
       "processing": "처리 중...",
-      "enrollAndEnter": "수강 신청하고 시작"
+      "enrollAndEnter": "강의 참여하기"
     },
     "loadingCourse": "강의 상세 정보를 불러오는 중...",
     "notFound": "강의를 찾을 수 없습니다.",

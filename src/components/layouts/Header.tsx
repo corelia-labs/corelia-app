@@ -1,3 +1,4 @@
+import { Menu as MenuPrimitive } from "@base-ui/react/menu";
 import { Action } from "@/components/ui/action";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -707,73 +708,90 @@ export default function Header({ publicUI = false }: { publicUI?: boolean }) {
                     </User>
                   }
                 />
-                <DropdownMenuContent align="end" sideOffset={8} className="z-20 w-60 rounded-3xl border-dropdown-container-border bg-dropdown-surface p-2 shadow-sm">
+                <DropdownMenuContent align="end" sideOffset={8} className="z-20 w-60 rounded-2xl border-dropdown-container-border bg-dropdown-surface p-2 shadow-sm">
                   {/* {user?.id ? <div className="flex items-center justify-between gap-2 px-3 py-2 text-sm"><span className="truncate font-medium">{displayName}</span><span className="flex shrink-0 flex-col items-end gap-1"><XpBadge total={xpQuery.data?.[user.id]} /><XpRankBadge total={xpQuery.data?.[user.id]} /></span></div> : null} */}
                   {accountDropdownItems.map((item) => (
-                    <Action
+                    <MenuPrimitive.Item
                       key={item.to}
-                      role="menuitem"
-                      variant="default"
-                      size="small"
-                      icon={item.icon}
-                      label={item.label}
-                      showActive={false}
-                      showPressed
-                      render={<NavLink to={item.to} />}
-                      nativeButton={false}
-                      onPointerEnter={() => prefetchRouteChunk(item.to)}
-                      onFocus={() => prefetchRouteChunk(item.to)}
                       onClick={() => setAccountMenuOpen(false)}
+                      render={
+                        <Action
+                          variant="default"
+                          size="small"
+                          icon={item.icon}
+                          label={item.label}
+                          showActive={false}
+                          showPressed
+                          render={<NavLink to={item.to} />}
+                          nativeButton={false}
+                          onPointerEnter={() => prefetchRouteChunk(item.to)}
+                          onFocus={() => prefetchRouteChunk(item.to)}
+                        />
+                      }
                     />
                   ))}
                   <DropdownMenuSeparator className="mx-0 my-md" />
                   <div className="flex items-center justify-between gap-lg px-2md py-2md font-body text-label-medium leading-5 tracking-[-0.005em] text-action-text">
                     {tAccount("settings.appearance.themeLabel")}
-                    <span className="flex items-center gap-md">
+                    <MenuPrimitive.RadioGroup value={theme ?? "system"} className="flex items-center gap-md">
                       {([["light", Sun], ["dark", Moon], ["system", CircleHalf]] as const).map(([option, Icon]) => (
-                        <IconToggle
+                        <MenuPrimitive.RadioItem
                           key={option}
-                          className="size-5 text-toggle-icon data-[pressed]:bg-transparent data-[pressed]:text-foreground"
-                          aria-label={tAccount(`settings.appearance.${option}`)}
-                          pressed={(theme ?? "system") === option}
-                          onPressedChange={() => setThemeWithTransition(setTheme, option)}
-                          icon={<Icon className="size-full" weight="duotone" aria-hidden />}
+                          value={option}
+                          nativeButton
+                          closeOnClick={false}
+                          render={
+                            <IconToggle
+                              className="size-5 text-toggle-icon data-[pressed]:bg-transparent data-[pressed]:text-foreground"
+                              aria-label={tAccount(`settings.appearance.${option}`)}
+                              pressed={(theme ?? "system") === option}
+                              onPressedChange={() => setThemeWithTransition(setTheme, option)}
+                              icon={<Icon className="size-full" weight="duotone" aria-hidden />}
+                            />
+                          }
                         />
                       ))}
-                    </span>
+                    </MenuPrimitive.RadioGroup>
                   </div>
                   <ShowForRole roles={ROLE_GROUPS.admin}>
-                    <Action
-                      role="menuitem"
-                      variant="default"
-                      size="small"
-                      label={t("header.switchToAdmin")}
-                      trailingGroup={<UserSwitch className="size-5" weight="duotone" aria-hidden />}
-                      showActive={false}
-                      showPressed
-                      render={<NavLink to="/admin" />}
-                      nativeButton={false}
-                      onPointerEnter={() => prefetchRouteChunk("/admin")}
-                      onFocus={() => prefetchRouteChunk("/admin")}
+                    <MenuPrimitive.Item
                       onClick={() => setAccountMenuOpen(false)}
+                      render={
+                        <Action
+                          variant="default"
+                          size="small"
+                          label={t("header.switchToAdmin")}
+                          trailingGroup={<UserSwitch className="size-5" weight="duotone" aria-hidden />}
+                          showActive={false}
+                          showPressed
+                          render={<NavLink to="/admin" />}
+                          nativeButton={false}
+                          onPointerEnter={() => prefetchRouteChunk("/admin")}
+                          onFocus={() => prefetchRouteChunk("/admin")}
+                        />
+                      }
                     />
                   </ShowForRole>
-                  <Action
-                    role="menuitem"
-                    type="button"
-                    variant="destructive"
-                    size="small"
-                    label={t("tabs.signOut")}
-                    isActive={false}
-                    showActive={false}
-                    hoverAsActive
-                    showPressed
+                  <MenuPrimitive.Item
+                    nativeButton
                     onClick={() => {
                       setAccountMenuOpen(false);
                       void signOut().then(() =>
                         navigate("/login", { replace: true }),
                       );
                     }}
+                    render={
+                      <Action
+                        type="button"
+                        variant="destructive"
+                        size="small"
+                        label={t("tabs.signOut")}
+                        isActive={false}
+                        showActive={false}
+                        hoverAsActive
+                        showPressed
+                      />
+                    }
                   />
                 </DropdownMenuContent>
               </DropdownMenu>

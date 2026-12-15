@@ -19,7 +19,6 @@ function mount(props: { loading?: boolean; enrolled?: boolean }) {
       <CourseAccessPanel
         resolvedCourseId="course"
         enrolled={props.enrolled ?? false}
-        progressPercent={40}
         isPublicEmptyCurriculum={false}
         hasStarted
         nextLesson={null}

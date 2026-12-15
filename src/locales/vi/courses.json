@@ -176,7 +176,7 @@
         "body": "Bạn vẫn có thể học các bài đã sẵn sàng. Việc hoàn thành khoá học và cấp thành tích mới sẽ mở lại khi khoá học cập nhật xong."
       },
       "learningOutcomes": {
-        "title": "Bạn sẽ học được gì",
+        "title": "Bạn sẽ học được những gì?",
         "subtitle": "Khoá học này sẽ giúp bạn:"
       },
       "skills": {
@@ -214,6 +214,16 @@
         "title": "Đối tác",
         "websiteLabel": "Xem website"
       },
+      "tabs": {
+        "overview": "Tổng quan",
+        "instructor": "Thông tin giảng viên",
+        "similar": "Khoá học tương tự"
+      },
+      "otherCoursesByInstructor": "Khoá học khác của giảng viên",
+      "mainInstructorTag": "Giảng viên chính",
+      "instructorCourseCount": "{{count}} khoá học",
+      "similarEmpty": "Chưa có khoá học tương tự.",
+      "previewCourse": "Xem trước khoá học",
       "stats": {
         "duration": "Tổng thời lượng",
         "curriculum": "Nội dung học",
@@ -225,7 +235,10 @@
         "contentFallbackNotice": "Nội dung khoá học đang hiển thị theo {{content}} (tuỳ theo cấu hình ngôn ngữ của khoá)."
       },
       "languagePanel": {
-        "title": "Ngôn ngữ & phụ đề"
+        "title": "Thông tin khác",
+        "supportedLanguages": "Ngôn ngữ hỗ trợ",
+        "instructor": "Giảng viên khoá học",
+        "lastUpdated": "Lần cuối cập nhật"
       },
       "completion": {
         "hasFinalAssignment": "Có bài cuối khoá cần duyệt",
@@ -279,6 +292,7 @@
     },
     "accessPanel": {
       "ready": "Sẵn sàng vào học",
+      "aboutCourse": "Về khoá học",
       "enterToLearn": "Vào trang học để xem video, lưu tiến độ và theo dõi hành trình hoàn thành.",
       "currentProgress": "Tiến độ hiện tại",
       "nextLessonLabel": "Bài tiếp theo: {{title}}",
@@ -286,7 +300,7 @@
       "contentComingSoon": "Nội dung sẽ được cập nhật trong tương lai.",
       "freeEnrollCopy": "Ghi danh miễn phí để bắt đầu học và lưu tiến độ trên mọi thiết bị.",
       "processing": "Đang xử lý...",
-      "enrollAndEnter": "Ghi danh và vào học"
+      "enrollAndEnter": "Tham gia khoá học"
     },
     "loadingCourse": "Đang tải thông tin khoá học...",
     "notFound": "Không tìm thấy khoá học.",

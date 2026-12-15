@@ -37,7 +37,6 @@ export function LearnResourcesDrawer({ groups, courseResources }: { groups: Curr
         title={t("learning.resources")}
         description={t("learning.resourcesDrawerHint")}
         closeLabel={t("common:actions.close")}
-        initialFocus={(type) => type === "keyboard"}
       >
         {all.length ? all.map(group => (
           <section key={group.id}>

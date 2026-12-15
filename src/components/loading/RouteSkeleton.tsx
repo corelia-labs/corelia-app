@@ -182,7 +182,7 @@ export function LearnShellSkeleton({ className, immediate }: { className?: strin
         <Skeleton className="h-8 w-32 rounded-md max-sm:size-8" />
       </AppHeaderBar>
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        <div className="relative flex min-w-0 flex-[72_1_0%] flex-col overflow-hidden">
+        <div className="@container relative flex min-w-0 flex-[72_1_0%] flex-col overflow-hidden">
           <div className="min-h-0 flex-1 overflow-hidden"><LessonPlayerSkeletonBody /></div>
           <div className="flex h-16 shrink-0 items-center justify-between gap-md border-t border-border bg-background px-lg sm:px-2xl" aria-hidden>
             <div className="flex items-center gap-xs sm:-ml-2">

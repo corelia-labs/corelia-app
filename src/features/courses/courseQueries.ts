@@ -17,6 +17,7 @@ import {
   getLessonProgressForCourse,
   getMyEnrollments,
   getPublishedCourses,
+  getPublishedCoursesByInstructor,
   localizePublicCourses,
   computeProgressPercent,
   sortLessonsByCurriculum,
@@ -138,6 +139,8 @@ export const courseKeys = {
     [...courseKeys.all, "instructor", profileId] as const,
   spotlight: (userId: string | null, locale: string) =>
     [...courseKeys.all, "spotlight", userId ?? "anonymous", locale] as const,
+  instructorCourses: (instructorId: string, locale: string) =>
+    [...courseKeys.all, "instructor-courses", instructorId, locale] as const,
   catalog: (locale: string) => [...courseKeys.all, "catalog", locale] as const,
   catalogLessonCounts: (courseIds: string[]) =>
     [...courseKeys.all, "catalog-lesson-counts", ...courseIds] as const,
@@ -238,6 +241,19 @@ export function instructorProfileQueryOptions(profileId: string | undefined) {
     queryFn: () => getPublicProfileById(profileId!),
     enabled: Boolean(profileId),
     staleTime: 5 * 60_000,
+    meta: { scope: "public", showInGlobalLoading: false },
+  });
+}
+
+export function instructorCoursesQueryOptions(
+  instructorId: string | undefined,
+  locale: string,
+) {
+  return queryOptions<Course[]>({
+    queryKey: courseKeys.instructorCourses(instructorId || "missing", locale),
+    queryFn: () => getPublishedCoursesByInstructor(instructorId!, locale),
+    enabled: Boolean(instructorId),
+    staleTime: 60_000,
     meta: { scope: "public", showInGlobalLoading: false },
   });
 }
