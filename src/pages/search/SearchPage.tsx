@@ -1,13 +1,10 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { optimizedImageSrcSet, optimizedImageUrl } from "@/lib/imageUrl";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { NavLink, useLocation, useNavigate } from "react-router";
 import { useTranslation } from "react-i18next";
 import { ShieldAlert } from "lucide-react";
-import { FileText, TimerIcon } from "@phosphor-icons/react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { EmptyStateIllustration } from "@/components/ui/empty-state-illustration";
@@ -15,16 +12,10 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs } from "@/components/ui/tabs";
-import { Timestamp } from "@/components/ui/timestamp";
 import { UserAvatar } from "@/components/UserAvatar";
-import { ParticipantSummary } from "@/components/participants/ParticipantSummary";
+import { PublicCourseCard } from "@/components/courses/PublicCourseCard";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { ProjectCardSkeleton } from "@/components/projects/ProjectCardSkeleton";
-import {
-  createMockParticipantPreview,
-  formatCompactParticipantCount,
-  type ParticipantPreviewData,
-} from "@/components/participants/participantPreview";
 import {
   publicHackathonApplicantPreviewsQueryOptions,
   publicHackathonCatalogQueryOptions,
@@ -44,7 +35,6 @@ import { listProjectTaxonomyOptions } from "@/lib/projectTaxonomy";
 import type { ProjectOwnerPublicProfile } from "@/lib/projects";
 import type { SearchEntityType, SearchResultRow } from "@/lib/search";
 import { useAuth } from "@/stores/authStore";
-import { formatDuration, getCourseLevelLabel } from "@/types/courses";
 
 const SEARCH_FILTERS = ["all", "course", "hackathon", "project", "profile"] as const;
 const SECTION_ORDER: SearchEntityType[] = ["course", "hackathon", "project", "profile"];
@@ -74,76 +64,18 @@ function useQueryParam(name: string): string {
   }, [location.search, name]);
 }
 
-function SearchCourseResultCard({
-  item,
-  participantPreview,
-}: {
-  item: SearchResultRow;
-  participantPreview: ParticipantPreviewData;
-}) {
-  const { t } = useTranslation("common");
-  const [failedImage, setFailedImage] = useState(false);
+function SearchCourseResultCard({ item }: { item: SearchResultRow }) {
   const course = item.course;
-
   if (!course) return null;
 
   return (
-    <NavLink
-      to={item.href}
-      className="motion-hover-card block min-w-0 rounded-xl focus-visible:outline-primary"
-    >
-      <div className="aspect-video overflow-hidden rounded-lg border border-border bg-surface-raised">
-        {course.thumbnail_url && !failedImage ? (
-          <img
-            src={optimizedImageUrl(course.thumbnail_url, { width: 400 })} srcSet={optimizedImageSrcSet(course.thumbnail_url, 400)}
-            alt=""
-            loading="lazy"
-            onError={() => setFailedImage(true)}
-            className="size-full object-cover"
-          />
-        ) : (
-          <div className="flex size-full items-center justify-center">
-            <FileText className="size-10 text-foreground-muted" aria-hidden weight="duotone" />
-          </div>
-        )}
-      </div>
-      <div className="flex flex-col gap-4 p-4">
-        <h2 className="line-clamp-2 text-heading-medium! font-display font-medium leading-[1.2]! text-foreground">
-          {item.title}
-        </h2>
-        <Timestamp
-          type="full"
-          size="medium"
-          className="min-w-0 flex-wrap gap-3 whitespace-normal"
-          date={(
-            <span className="inline-flex flex-wrap items-center gap-2">
-              <Badge size="xsmall" color="primary">
-                {getCourseLevelLabel(course.level)}
-              </Badge>
-              {typeof item.lessonCount === "number" ? (
-                <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap">
-                  <FileText className="size-4" aria-hidden weight="duotone" />
-                  {t("home.meta.lessonCount", { count: item.lessonCount })}
-                </span>
-              ) : null}
-            </span>
-          )}
-          time={(
-            <span className="inline-flex min-w-0 items-center gap-1.5 whitespace-nowrap">
-              <TimerIcon className="size-4" aria-hidden weight="duotone" />
-              {formatDuration(Number(course.total_duration_seconds) || 0)}
-            </span>
-          )}
-        />
-        <ParticipantSummary
-          count={participantPreview.count}
-          participants={participantPreview.participants}
-          summary={t("home.meta.learners", {
-            displayCount: formatCompactParticipantCount(participantPreview.count),
-          })}
-        />
-      </div>
-    </NavLink>
+    <PublicCourseCard
+      course={{ ...course, id: item.entity_id, title: item.title }}
+      href={item.href}
+      lessonCount={typeof item.lessonCount === "number" ? item.lessonCount : undefined}
+      showLevel
+      showDuration
+    />
   );
 }
 
@@ -267,12 +199,6 @@ export default function SearchPage() {
     enabled: projectIds.length > 0,
   });
   const profilesQuery = useQuery(searchProfilesQueryOptions(profileIds));
-  const participantPreviewByCourse = useMemo(
-    () => new Map(items
-      .filter((item) => item.entity_type === "course" && item.course)
-      .map((item) => [item.entity_id, createMockParticipantPreview(item.entity_id)])),
-    [items],
-  );
   const hackathonById = useMemo(
     () => new Map((hackathonCatalogQuery.data ?? []).map((contest) => [contest.id, contest])),
     [hackathonCatalogQuery.data],
@@ -304,11 +230,7 @@ export default function SearchPage() {
     const key = `${item.entity_type}:${item.entity_id}`;
     if (item.entity_type === "course" && item.course) {
       return (
-        <SearchCourseResultCard
-          key={key}
-          item={item}
-          participantPreview={participantPreviewByCourse.get(item.entity_id)!}
-        />
+        <SearchCourseResultCard key={key} item={item} />
       );
     }
     if (item.entity_type === "hackathon") {
