@@ -7,6 +7,7 @@ import type { TFunction } from "i18next";
 
 import { HomeHeader } from "./HomeHeader";
 import type { FocusCard } from "../utils/homeTypes";
+import type { Course } from "@/types/courses";
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -32,6 +33,7 @@ function makeFocusCard(completed: boolean): FocusCard {
     nextStep: completed ? "All lessons completed" : "Next lesson: Lesson 1",
     meta: "2 minutes · self-paced",
     action: "/study/course-revert-test",
+    course: { id: "course-revert-test", title: "Revert Test Course", slug: "course-revert-test" } as unknown as Course,
   };
 }
 

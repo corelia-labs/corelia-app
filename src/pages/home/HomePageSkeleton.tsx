@@ -3,13 +3,13 @@ import { skeletonRevealClass } from "@/components/loading/skeletonReveal";
 import { cn } from "@/lib/utils";
 import { HomeCourseCardSkeletonRow } from "./components/HomeCourseCardSkeleton";
 
-function SectionSkeleton() {
+function SectionSkeleton({ showProgress = false }: { showProgress?: boolean }) {
   return (
     <section className="mobile-bleed-surface px-5 sm:px-0">
       <div className="flex items-center gap-2 border-b border-border pb-3">
         <Skeleton className="h-6 w-48 rounded-md" />
       </div>
-      <HomeCourseCardSkeletonRow />
+      <HomeCourseCardSkeletonRow showProgress={showProgress} />
     </section>
   );
 }
@@ -46,7 +46,7 @@ export function HomePageSkeleton() {
         </aside>
 
         <main className="min-w-0 space-y-6 md:col-start-1 md:row-start-2 @max-[807px]:col-auto! @max-[807px]:row-start-auto!">
-          <SectionSkeleton />
+          <SectionSkeleton showProgress />
           <SectionSkeleton />
         </main>
       </div>

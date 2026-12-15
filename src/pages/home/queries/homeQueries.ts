@@ -153,6 +153,7 @@ export function homeDashboardQueryOptions(
           thumbnailUrl: course.thumbnail_url,
           courseType: course.course_type,
           lastAccessedAt: enrollment.last_accessed_at,
+          course,
         };
       });
 

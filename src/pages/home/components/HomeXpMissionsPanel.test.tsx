@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HomeXpMissionsPanel } from "./HomeXpMissionsPanel";
 import type { HomeXpMissionProgress } from "../hooks/useHomeXpMissions";
 import type { FocusCard } from "../utils/homeTypes";
+import type { Course } from "@/types/courses";
 
 const mocks = vi.hoisted(() => ({
   missions: { data: undefined, isPending: true, isError: false } as {
@@ -62,6 +63,7 @@ function card(id: string, overrides: Partial<FocusCard> = {}): FocusCard {
     nextStep: "",
     meta: "",
     action: `/study/${id}`,
+    course: { id, title: id, slug: id } as unknown as Course,
     ...overrides,
   };
 }
