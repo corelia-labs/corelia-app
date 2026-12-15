@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { SectionHeader } from "@/components/SectionHeader";
 import {
   CalendarDots,
   Coins,
@@ -108,7 +109,7 @@ function HackathonProjectSidebar() {
   return (
     <div className="min-w-0 space-y-0 xl:sticky xl:top-6 xl:z-40 xl:self-start">
       <aside data-hackathon-card className="min-w-0 flex flex-col gap-md rounded-2xl border border-border bg-surface-base pt-lg px-xl pb-xl">
-        <h2 data-hackathon-card-title className="font-display text-base font-medium leading-6 tracking-[-0.32px] text-foreground">{t("public.myProject.title")}</h2>
+        <SectionHeader title={t("public.myProject.title")} />
         {submissionLoading || collaboratorProjectsLoading ? (
           <div className="space-y-3" aria-busy="true" aria-label={t("public.myProject.loading")}>
             <Skeleton className="h-4 w-3/4" />
