@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { BookOpen, FileText, TimerIcon } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { AiCourseCover } from "@/components/courses/AiCourseCover";
-import { CourseBadge } from "@/components/courses/CourseBadge";
+import { Badge } from "@/components/ui/badge";
 import { ParticipantSummary } from "@/components/participants/ParticipantSummary";
 import { Timestamp } from "@/components/ui/timestamp";
 import { ProgressBar } from "@/components/ui/progress";
@@ -70,7 +70,7 @@ export function PublicCourseCard({
   const hasDateInfo = showLevel || lessonCount !== undefined;
   const dateSlot = hasDateInfo ? (
     <span className="flex items-center gap-2">
-      {showLevel ? <CourseBadge>{getCourseLevelLabel(course.level)}</CourseBadge> : null}
+      {showLevel ? <Badge size="small" color="primary">{getCourseLevelLabel(course.level)}</Badge> : null}
       {lessonCount !== undefined ? (
         <span className="flex items-center gap-1 whitespace-nowrap">
           <FileText className="size-4" aria-hidden weight="duotone" />
