@@ -38,10 +38,10 @@ export function CoursesPageSkeleton() {
         <div className="mobile-bleed-grid mt-4 grid grid-cols-[minmax(0,1fr)] justify-center gap-6 sm:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(3,minmax(0,1fr))]">
           {Array.from({ length: 6 }).map((_, index) => (
             <div key={index} className="flex flex-col">
-              <Skeleton className="aspect-video w-full rounded-lg" />
-              <div className="flex flex-col gap-2 p-4">
+              <Skeleton className="aspect-video w-full rounded-xl" />
+              <div className="flex flex-col gap-2 px-md py-xl">
                 <Skeleton className="h-[22px] w-3/4 rounded" />
-                <Skeleton className="h-6 w-1/2 rounded" />
+                <Skeleton className="h-5 w-1/2 rounded" />
               </div>
             </div>
           ))}

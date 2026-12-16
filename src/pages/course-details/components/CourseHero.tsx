@@ -5,7 +5,6 @@ import { Info } from "lucide-react";
 import { FileText, PlayIcon, TimerIcon } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
-import { CourseBadge } from "@/components/courses/CourseBadge";
 import { Badge } from "@/components/ui/badge";
 import { Timestamp } from "@/components/ui/timestamp";
 import i18n from "@/i18n";
@@ -139,31 +138,31 @@ export function CourseHero({
           />
 
           <div className="flex flex-wrap items-center gap-2 text-xs text-foreground-muted">
-            <CourseBadge variant="secondary">{translate("pricing.freeLearning")}</CourseBadge>
+            <Badge size="xsmall" variant="filled" color="gray">{translate("pricing.freeLearning")}</Badge>
             {showCertificateAvailableBadge ? (
-              <CourseBadge variant="secondary">
+              <Badge size="xsmall" variant="filled" color="gray">
                 {translate("detail.courseDetail.certificateAvailable")}
-              </CourseBadge>
+              </Badge>
             ) : null}
             {isPaidUpfront && previewLessons.length > 0 ? (
-              <CourseBadge variant="success">
+              <Badge size="xsmall" variant="filled" color="gray">
                 {translate("detail.courseDetail.lessonCountPreview", {
                   count: previewLessons.length,
                 })}
-              </CourseBadge>
+              </Badge>
             ) : null}
             {isFreeWithPaidCertificate ? (
-              <CourseBadge variant="secondary">
+              <Badge size="xsmall" variant="filled" color="gray">
                 {translate("filters.pricing.certificate")}
-              </CourseBadge>
+              </Badge>
             ) : null}
             {course.is_external_aggregated ? (
-              <CourseBadge variant="outline">External Source</CourseBadge>
+              <Badge size="xsmall" variant="filled" color="gray">External Source</Badge>
             ) : null}
             {isCertificateIssued ? (
-              <CourseBadge variant="success">
+              <Badge size="xsmall" variant="filled" color="gray">
                 {translate("detail.courseDetail.certificateIssued")}
-              </CourseBadge>
+              </Badge>
             ) : canClaimCertificate ? (
               <button
                 type="button"

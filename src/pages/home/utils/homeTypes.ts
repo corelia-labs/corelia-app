@@ -1,3 +1,5 @@
+import type { Course } from "@/types/courses";
+
 export type FocusCard = {
   id: string;
   title: string;
@@ -12,5 +14,6 @@ export type FocusCard = {
   thumbnailUrl?: string;
   courseType?: "ai_generated";
   lastAccessedAt?: string;
+  course: Course;
 };
 

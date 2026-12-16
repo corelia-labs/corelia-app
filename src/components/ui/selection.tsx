@@ -410,7 +410,8 @@ function SelectionLabelContent({
   )
 
   const wrapperClassName = cn(
-    "inline-flex items-center gap-md select-none has-data-[disabled]:cursor-not-allowed has-data-[disabled]:text-selection-disabled-foreground",
+    "inline-flex items-center select-none has-data-[disabled]:cursor-not-allowed has-data-[disabled]:text-selection-disabled-foreground",
+    size === "large" ? "gap-lg" : "gap-md",
     hasVisibleLabel && sizeStyles[size].label,
     labelClassName,
   )

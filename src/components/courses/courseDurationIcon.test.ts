@@ -3,15 +3,6 @@ import { describe, expect, it } from "vitest";
 
 const components = [
   ["PublicCourseCard", new URL("./PublicCourseCard.tsx", import.meta.url)],
-  [
-    "ContinueLearningSection",
-    new URL("../../pages/home/components/ContinueLearningSection.tsx", import.meta.url),
-  ],
-  [
-    "ExploreCoursesSection",
-    new URL("../../pages/home/components/ExploreCoursesSection.tsx", import.meta.url),
-  ],
-  ["SearchPage", new URL("../../pages/search/SearchPage.tsx", import.meta.url)],
 ] as const;
 
 describe.each(components)("%s course duration icon", (_name, fileUrl) => {
@@ -29,6 +20,23 @@ describe.each(components)("%s course duration icon", (_name, fileUrl) => {
       /import\s*\{\s*Timestamp\s*\}\s*from\s*"@\/components\/ui\/timestamp"/,
     );
     expect(source).toMatch(/<Timestamp\b/);
+  });
+});
+
+const callers = [
+  ["ContinueLearningSection", new URL("../../pages/home/components/ContinueLearningSection.tsx", import.meta.url)],
+  ["ExploreCoursesSection", new URL("../../pages/home/components/ExploreCoursesSection.tsx", import.meta.url)],
+  ["SearchPage", new URL("../../pages/search/SearchPage.tsx", import.meta.url)],
+] as const;
+
+describe.each(callers)("%s uses the shared course card", (_name, fileUrl) => {
+  const source = readFileSync(fileUrl, "utf8");
+
+  it("imports and renders PublicCourseCard instead of its own duration markup", () => {
+    expect(source).toMatch(
+      /import\s*\{\s*PublicCourseCard\s*\}\s*from\s*"@\/components\/courses\/PublicCourseCard"/,
+    );
+    expect(source).toMatch(/<PublicCourseCard\b/);
   });
 });
 

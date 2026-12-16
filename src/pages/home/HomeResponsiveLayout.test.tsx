@@ -103,6 +103,7 @@ it("keeps the home sidebar and content in the responsive container layout", asyn
 
 it("keeps continue-learning cards at the intended tablet container width", async () => {
   const focusCard: FocusCard = {
+    course: { id: "course-tablet-test", title: "Tablet Test Course", slug: "course-tablet-test" } as unknown as Course,
     id: "responsive-focus-card",
     title: "Responsive Focus Card",
     format: "online",
@@ -119,7 +120,7 @@ it("keeps continue-learning cards at the intended tablet container width", async
     'a[href="/study/responsive-focus-card"]',
   );
 
-  expect(card?.className).toContain("@min-[504px]:@max-[807px]:flex-[1_1_240px]!");
+  expect(card?.parentElement?.className).toContain("@min-[504px]:@max-[807px]:flex-[1_1_240px]!");
   const chip = container.querySelector<HTMLElement>('[data-slot="chip"]');
   expect(chip?.textContent).toBe("1");
   expect(chip?.className).toContain("text-[10px]");
@@ -141,5 +142,5 @@ it("keeps recommended-course cards at the intended tablet container width", asyn
     'a[href="/courses/responsive-course-card"]',
   );
 
-  expect(card?.className).toContain("@min-[504px]:@max-[807px]:flex-[1_1_240px]!");
+  expect(card?.parentElement?.className).toContain("@min-[504px]:@max-[807px]:flex-[1_1_240px]!");
 });
